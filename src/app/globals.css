@@ -1,0 +1,30 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-slate-50 text-slate-900 antialiased;
+  }
+}
+
+/* Print / Export PDF Styling untuk CV ATS */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #ats-cv-preview,
+  #ats-cv-preview * {
+    visibility: visible;
+  }
+  #ats-cv-preview {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+}
