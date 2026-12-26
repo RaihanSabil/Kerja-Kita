@@ -32,10 +32,8 @@ const DEFAULT_CV: CVData = {
       role: 'Data & Analytic Intern',
       company: 'PT Solusi Digital Nusantara',
       period: 'Jan 2026 – Apr 2026',
-      bullets: [
-  'Menganalisis lebih dari 50.000 baris data operasional untuk mengidentifikasi pola efisiensi sebesar 14%.',
-  'Membangun dashboard otomatis menggunakan Python dan SQL sehingga memangkas waktu pelaporan mingguan hingga 3 jam.',
-],
+      bullets: `• Menganalisis lebih dari 50.000 baris data operasional untuk mengidentifikasi pola efisiensi sebesar 14%.
+• Membangun dashboard otomatis menggunakan Python dan SQL sehingga memangkas waktu pelaporan mingguan hingga 3 jam.`,
     },
   ],
   educations: [
