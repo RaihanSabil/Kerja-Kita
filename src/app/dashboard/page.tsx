@@ -81,7 +81,6 @@ export default function DashboardPage() {
         )
       : 0;
 
-  // Hitung lamaran 7 hari terakhir untuk Target Mingguan
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const appsThisWeek = applications.filter(
@@ -89,7 +88,6 @@ export default function DashboardPage() {
   ).length;
   const targetPct = Math.min(100, Math.round((appsThisWeek / Math.max(1, weeklyTarget)) * 100));
 
-  // Jadwal Tes / Interview Terdekat
   const upcomingSchedules = applications
     .filter((a) => a.next_schedule && new Date(a.next_schedule) >= new Date(Date.now() - 3600000))
     .sort((a, b) => new Date(a.next_schedule!).getTime() - new Date(b.next_schedule!).getTime())
@@ -122,7 +120,6 @@ export default function DashboardPage() {
         </Link>
       </div>
 
-      {/* Stat Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         <div className="bg-white p-5 rounded-2xl border border-slate-200/80">
           <div className="flex items-center justify-between text-slate-500 mb-2">
@@ -157,11 +154,8 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Middle Row: Target Mingguan + Jadwal Terdekat & Funnel Tahapan */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mb-6">
-        {/* Kolom Kiri: Target Mingguan & Jadwal Terdekat */}
         <div className="lg:col-span-5 space-y-6">
-          {/* Weekly Target Widget */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
@@ -192,7 +186,6 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Upcoming Schedules Widget */}
           <div className="bg-white p-5 rounded-2xl border border-slate-200/80">
             <div className="flex items-center justify-between mb-3">
               <h2 className="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -239,7 +232,6 @@ export default function DashboardPage() {
           </div>
         </div>
 
-        {/* Kolom Kanan: Distribusi Tahapan / Funnel Lamaran */}
         <div className="lg:col-span-7 bg-white p-5 rounded-2xl border border-slate-200/80 flex flex-col justify-between">
           <div>
             <div className="flex items-center justify-between mb-4">
@@ -276,7 +268,6 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      {/* Recent Applications */}
       <div className="bg-white rounded-2xl border border-slate-200/80 overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
           <h2 className="font-bold text-slate-900 text-base">Aktivitas Lamaran Terbaru</h2>

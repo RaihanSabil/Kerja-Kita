@@ -26,17 +26,16 @@ const DEFAULT_CV: CVData = {
   portfolio: 'github.com/rakapratama',
   summary:
     'Lulusan Teknik / Sains dengan ketertarikan kuat pada analisis data, pemodelan statistik, dan pemecahan masalah berbasis data. Terbiasa mengolah dataset besar menggunakan Python dan SQL.',
-    experiences: [
+  experiences: [
     {
       id: 'exp-1',
       role: 'Data & Analytic Intern',
       company: 'PT Solusi Digital Nusantara',
       period: 'Jan 2026 – Apr 2026',
-      bullets: `• Menganalisis lebih dari 50.000 baris data operasional untuk mengidentifikasi pola efisiensi sebesar 14%.
-• Membangun dashboard otomatis menggunakan Python dan SQL sehingga memangkas waktu pelaporan mingguan hingga 3 jam.`,
+      bullets:
+        '• Menganalisis lebih dari 50.000 baris data operasional untuk mengidentifikasi pola efisiensi sebesar 14%.\n• Membangun dashboard otomatis menggunakan Python dan SQL sehingga memangkas waktu pelaporan mingguan hingga 3 jam.',
     },
   ],
-
   educations: [
     {
       id: 'edu-1',
@@ -251,7 +250,6 @@ export default function CVBuilderPage() {
         </div>
       )}
 
-      {/* Top Bar: Multi-CV Selector & Actions */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 bg-white p-4 rounded-2xl border border-slate-200/90">
         <div className="flex flex-wrap items-center gap-2.5">
           <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
@@ -316,7 +314,6 @@ export default function CVBuilderPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form Editor (Kiri) */}
         <div className="lg:col-span-5 space-y-5 bg-white p-5 rounded-2xl border border-slate-200/90">
           <div>
             <h2 className="text-sm font-bold text-slate-900 mb-3">1. Informasi Kontak</h2>
@@ -519,7 +516,6 @@ export default function CVBuilderPage() {
           </div>
         </div>
 
-        {/* Live Preview Kertas A4 ATS (Kanan) */}
         <div className="lg:col-span-7">
           <div className="mb-2 flex items-center gap-1.5 text-xs text-emerald-700 font-semibold">
             <Sparkles className="w-3.5 h-3.5" />

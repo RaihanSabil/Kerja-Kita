@@ -26,7 +26,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
-      {/* Desktop Sidebar */}
       <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 z-20">
         <div className="h-16 flex items-center px-6 border-b border-slate-100">
           <Link href="/dashboard">
@@ -66,7 +65,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile Top Header */}
       <header className="md:hidden sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 h-14 flex items-center justify-between">
         <Link href="/dashboard">
           <img src="/assets/logo.svg" alt="KerjaKita" className="h-6 w-auto" />
@@ -79,12 +77,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </button>
       </header>
 
-      {/* Main Content */}
       <main className="flex-1 md:pl-64 pb-20 md:pb-8">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-8">{children}</div>
       </main>
 
-      {/* Mobile Bottom Navigation Bar */}
       <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-5 h-16">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;

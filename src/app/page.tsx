@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { CheckCircle2, FileCheck2, Kanban, Sparkles, ArrowRight, ShieldCheck, Wand2 } from 'lucide-react';
+import { FileCheck2, Kanban, Sparkles, ArrowRight, ShieldCheck, Wand2 } from 'lucide-react';
 
 export default function LandingPage() {
   return (

@@ -45,7 +45,6 @@ ${jobDescription || 'Tidak disertakan (evaluasi standar ATS umum).'}`;
       return NextResponse.json(parsed);
     }
 
-    // Fallback tanpa API Key
     const lowerCV = cvText.toLowerCase();
     const hasEmail = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/.test(lowerCV);
     const hasPhone = /(\+62|08)[0-9\s-]{8,}/.test(lowerCV);

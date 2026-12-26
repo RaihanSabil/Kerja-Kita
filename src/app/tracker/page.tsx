@@ -42,7 +42,6 @@ function TrackerContent() {
   const [errorBanner, setErrorBanner] = useState<string | null>(null);
   const [draggedAppId, setDraggedAppId] = useState<string | null>(null);
 
-  // Modal Tambah Lamaran
   const [showAddModal, setShowAddModal] = useState(false);
   const [companyName, setCompanyName] = useState('');
   const [position, setPosition] = useState('');
@@ -54,20 +53,17 @@ function TrackerContent() {
   const [jobDescription, setJobDescription] = useState('');
   const [notes, setNotes] = useState('');
 
-  // Drawer Detail & AI Tools
   const [selectedApp, setSelectedApp] = useState<Application | null>(null);
   const [drawerTab, setDrawerTab] = useState<'detail' | 'cover_letter' | 'interview'>('detail');
   const [logs, setLogs] = useState<ApplicationLog[]>([]);
   const [statusNote, setStatusNote] = useState('');
 
-  // AI States inside Drawer
   const [aiLoading, setAiLoading] = useState(false);
   const [coverLetterLang, setCoverLetterLang] = useState<'id' | 'en'>('id');
   const [generatedCoverLetter, setGeneratedCoverLetter] = useState('');
   const [generatedInterview, setGeneratedInterview] = useState('');
   const [copied, setCopied] = useState(false);
 
-  // Schedule edit inside Drawer
   const [editSchedule, setEditSchedule] = useState('');
   const [editScheduleNote, setEditScheduleNote] = useState('');
 
@@ -353,7 +349,6 @@ function TrackerContent() {
         </div>
       )}
 
-      {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
         <div>
           <h1 className="text-2xl font-extrabold text-slate-900">Tracker Lamaran</h1>
@@ -363,7 +358,6 @@ function TrackerContent() {
         </div>
 
         <div className="flex items-center gap-2">
-          {/* View Toggle */}
           <div className="bg-white border border-slate-200 p-1 rounded-xl flex items-center">
             <button
               onClick={() => setViewMode('grid')}
@@ -393,7 +387,6 @@ function TrackerContent() {
         </div>
       </div>
 
-      {/* Filter & Search Bar */}
       <div className="flex flex-col md:flex-row gap-3 mb-6">
         <div className="relative flex-1">
           <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
@@ -435,13 +428,11 @@ function TrackerContent() {
         )}
       </div>
 
-      {/* Content Area */}
       {loading ? (
         <div className="bg-white p-10 rounded-2xl border border-slate-200 text-center text-sm text-slate-400">
           Memuat daftar lamaran...
         </div>
       ) : viewMode === 'kanban' ? (
-        /* KANBAN BOARD VIEW */
         <div className="flex gap-4 overflow-x-auto pb-4 items-start">
           {STATUS_LIST.map((col) => {
             const colApps = applications.filter(
@@ -519,7 +510,6 @@ function TrackerContent() {
           </button>
         </div>
       ) : (
-        /* GRID VIEW */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((app) => {
             const badge = STATUS_CONFIG[app.status];
@@ -575,7 +565,6 @@ function TrackerContent() {
                   )}
                 </div>
 
-                {/* Quick Status Switcher */}
                 <div
                   className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between gap-2"
                   onClick={(e) => e.stopPropagation()}
@@ -599,7 +588,6 @@ function TrackerContent() {
         </div>
       )}
 
-      {/* Modal Tambah Lamaran */}
       {showAddModal && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-4">
           <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-xl max-h-[90vh] overflow-y-auto">
@@ -740,7 +728,6 @@ function TrackerContent() {
         </div>
       )}
 
-      {/* Drawer Detail Lamaran & Asisten Karir AI */}
       {selectedApp && (
         <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex justify-end">
           <div className="bg-white w-full max-w-lg h-full p-6 overflow-y-auto shadow-2xl flex flex-col justify-between">
@@ -758,7 +745,6 @@ function TrackerContent() {
                 </button>
               </div>
 
-              {/* Drawer Tabs */}
               <div className="grid grid-cols-3 gap-1.5 bg-slate-100 p-1 rounded-xl my-4">
                 <button
                   onClick={() => setDrawerTab('detail')}
@@ -786,7 +772,6 @@ function TrackerContent() {
                 </button>
               </div>
 
-              {/* TAB 1: DETAIL, JADWAL & LOGS */}
               {drawerTab === 'detail' && (
                 <div className="space-y-5">
                   <div className="p-4 rounded-xl bg-slate-50 border border-slate-200/80">
@@ -808,7 +793,6 @@ function TrackerContent() {
                     </select>
                   </div>
 
-                  {/* Jadwal Tes / Interview */}
                   <div className="p-4 rounded-xl bg-amber-50/50 border border-amber-200/80 space-y-2.5">
                     <label className="block text-xs font-bold text-amber-900 flex items-center gap-1.5">
                       <CalendarClock className="w-4 h-4 text-amber-600" />
@@ -862,7 +846,6 @@ function TrackerContent() {
                 </div>
               )}
 
-              {/* TAB 2: AI COVER LETTER GENERATOR */}
               {drawerTab === 'cover_letter' && (
                 <div className="space-y-4">
                   <div className="flex items-center justify-between gap-2">
@@ -901,7 +884,6 @@ function TrackerContent() {
                 </div>
               )}
 
-              {/* TAB 3: AI MOCK INTERVIEW */}
               {drawerTab === 'interview' && (
                 <div className="space-y-4">
                   <button

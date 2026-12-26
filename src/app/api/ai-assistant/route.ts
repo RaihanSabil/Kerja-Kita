@@ -30,7 +30,6 @@ ${bullets}`;
         return NextResponse.json({ result: result.response.text().trim() });
       }
 
-      // Fallback template cerdas jika Gemini API key belum diisi
       const lines = bullets
         .split('\n')
         .map((l: string) => l.replace(/^[•\-*]\s*/, '').trim())
