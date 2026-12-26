@@ -1,10 +1,9 @@
 import Link from 'next/link';
-import { CheckCircle2, FileCheck2, Kanban, Sparkles, ArrowRight, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, FileCheck2, Kanban, Sparkles, ArrowRight, ShieldCheck, Wand2 } from 'lucide-react';
 
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-white flex flex-col">
-      {/* Navbar */}
       <header className="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-100">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2.5">
@@ -27,12 +26,11 @@ export default function LandingPage() {
         </div>
       </header>
 
-      {/* Hero Section */}
       <main className="flex-1">
         <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-14 pb-20 md:pt-24 md:pb-28 text-center">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-50 border border-brand-100 text-brand-700 text-xs font-semibold mb-6">
             <Sparkles className="w-3.5 h-3.5" />
-            100% Gratis untuk Fresh Graduate & Jobseeker
+            Dilengkapi Asisten Karir AI & Kanban Tracker
           </div>
 
           <h1 className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-slate-900 tracking-tight max-w-3xl mx-auto leading-tight">
@@ -40,7 +38,7 @@ export default function LandingPage() {
           </h1>
 
           <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Tidak perlu lagi pusing mencatat status tes psikotes, tes teknik, atau interview di catatan terpisah. Susun CV standar ATS dan cek kecocokannya dengan posisi impianmu.
+            Kelola jadwal psikotes & interview dalam tampilan Kanban, simpan banyak versi CV ATS, dan buat draf email lamaran serta kisi-kisi interview otomatis.
           </p>
 
           <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -59,15 +57,14 @@ export default function LandingPage() {
             </Link>
           </div>
 
-          {/* Feature Cards */}
           <div className="mt-20 grid grid-cols-1 md:grid-cols-3 gap-6 text-left">
             <div className="p-6 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:shadow-md transition">
               <div className="w-11 h-11 rounded-xl bg-brand-100 text-brand-600 flex items-center justify-center mb-4">
                 <Kanban className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900">Job Application Tracker</h3>
+              <h3 className="text-lg font-bold text-slate-900">Kanban & Jadwal Rekrutmen</h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Catat lamaran dari tahap Administrasi, Tes Psikotes, Tes Teknik, hingga Offering lengkap dengan riwayat tanggal perubahan status.
+                Geser tahapan lamaran dari Administrasi hingga Offering, lengkap dengan pengingat jadwal psikotes atau interview di Dashboard.
               </p>
             </div>
 
@@ -75,19 +72,19 @@ export default function LandingPage() {
               <div className="w-11 h-11 rounded-xl bg-emerald-100 text-emerald-600 flex items-center justify-center mb-4">
                 <FileCheck2 className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900">ATS CV Builder</h3>
+              <h3 className="text-lg font-bold text-slate-900">Multi-Versi ATS CV Studio</h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Isi profil sekali, langsung jadi template CV 1-kolom bersih yang mudah dibaca mesin pencari kandidat HRD dan siap cetak PDF.
+                Simpan berbagai versi CV untuk posisi berbeda, sempurnakan poin pengalaman dengan AI, dan tautkan langsung ke lamaranmu.
               </p>
             </div>
 
             <div className="p-6 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:bg-white hover:shadow-md transition">
               <div className="w-11 h-11 rounded-xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
-                <CheckCircle2 className="w-6 h-6" />
+                <Wand2 className="w-6 h-6" />
               </div>
-              <h3 className="text-lg font-bold text-slate-900">ATS Score & Job Matcher</h3>
+              <h3 className="text-lg font-bold text-slate-900">AI Cover Letter & Mock Interview</h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Tempel teks CV kamu dan bandingkan dengan kualifikasi lowongan untuk melihat skor ATS serta kata kunci yang masih kurang.
+                Generate email lamaran profesional dan prediksi pertanyaan interview HR/User yang disesuaikan dengan posisi dan CV kamu.
               </p>
             </div>
           </div>

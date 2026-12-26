@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Briefcase, FileText, CheckSquare, LogOut } from 'lucide-react';
+import { LayoutDashboard, Briefcase, FileText, CheckSquare, UserCircle, LogOut } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 
 const NAV_ITEMS = [
@@ -10,6 +10,7 @@ const NAV_ITEMS = [
   { href: '/tracker', label: 'Tracker', icon: Briefcase },
   { href: '/cv-builder', label: 'CV Builder', icon: FileText },
   { href: '/ats-checker', label: 'Cek ATS', icon: CheckSquare },
+  { href: '/profile', label: 'Profil', icon: UserCircle },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -84,7 +85,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </main>
 
       {/* Mobile Bottom Navigation Bar */}
-      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-4 h-16">
+      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-5 h-16">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
@@ -92,7 +93,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center gap-1 text-[11px] font-semibold ${
+              className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold ${
                 active ? 'text-brand-600' : 'text-slate-500'
               }`}
             >

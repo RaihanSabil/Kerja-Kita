@@ -14,7 +14,6 @@ export async function POST(request: Request) {
 
     const apiKey = process.env.GEMINI_API_KEY;
 
-    // Jika GEMINI_API_KEY tersedia, gunakan AI untuk analisis mendalam
     if (apiKey && apiKey !== 'your-gemini-api-key') {
       const genAI = new GoogleGenerativeAI(apiKey);
       const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
@@ -46,7 +45,7 @@ ${jobDescription || 'Tidak disertakan (evaluasi standar ATS umum).'}`;
       return NextResponse.json(parsed);
     }
 
-    // Fallback: Evaluasi Heuristik Lokal (Tetap jalan meski tanpa API Key)
+    // Fallback tanpa API Key
     const lowerCV = cvText.toLowerCase();
     const hasEmail = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/.test(lowerCV);
     const hasPhone = /(\+62|08)[0-9\s-]{8,}/.test(lowerCV);

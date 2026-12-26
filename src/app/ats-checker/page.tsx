@@ -44,7 +44,6 @@ export default function ATSCheckerPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Form Input */}
         <form
           onSubmit={handleAnalyze}
           className="lg:col-span-6 bg-white p-5 rounded-2xl border border-slate-200/90 space-y-4"
@@ -71,7 +70,7 @@ export default function ATSCheckerPage() {
               rows={4}
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
-              placeholder="Tempel kualifikasi posisi yang dilamar (misal: Scientific Analytic Engineer) untuk mencocokkan kata kunci..."
+              placeholder="Tempel kualifikasi posisi yang dilamar untuk mencocokkan kata kunci..."
               className="w-full p-3.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
           </div>
@@ -99,7 +98,6 @@ export default function ATSCheckerPage() {
           </button>
         </form>
 
-        {/* Hasil Analisis */}
         <div className="lg:col-span-6">
           {!result ? (
             <div className="bg-white p-8 rounded-2xl border border-dashed border-slate-300 text-center">
@@ -110,7 +108,6 @@ export default function ATSCheckerPage() {
             </div>
           ) : (
             <div className="bg-white p-6 rounded-2xl border border-slate-200/90 space-y-5">
-              {/* Skor Header */}
               <div className="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
@@ -130,7 +127,6 @@ export default function ATSCheckerPage() {
                 </div>
               </div>
 
-              {/* Checklist */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2.5">
                   Pemeriksaan Struktur
@@ -152,7 +148,6 @@ export default function ATSCheckerPage() {
                 </div>
               </div>
 
-              {/* Missing Keywords */}
               {result.missingKeywords.length > 0 && (
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
@@ -171,7 +166,6 @@ export default function ATSCheckerPage() {
                 </div>
               )}
 
-              {/* Saran Perbaikan */}
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
                   Saran Optimasi

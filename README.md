@@ -1,34 +1,15 @@
-# KerjaKita — Job Application Tracker & ATS CV Studio
+# KerjaKita v3 — Job Tracker & AI ATS Career Studio
 
-Aplikasi web modern dan responsif untuk membantu pencari kerja mencatat progres lamaran (Administrasi, Tes Psikotes, Tes Teknik, Interview, Offering), menyusun CV ramah ATS, serta memeriksa skor kecocokan CV.
+Seluruh fitur lengkap untuk memaksimalkan pencarian kerja:
+1. **Asisten Karir AI (`/api/ai-assistant`):**
+   - Generator **Email Lamaran / Cover Letter** (Bahasa Indonesia & Inggris) langsung dari detail lamaran di Tracker.
+   - **Simulasi Pertanyaan Interview & Kisi-kisi STAR** berdasarkan posisi & deskripsi lowongan.
+   - **Sempurnakan AI (Bullet Point Enhancer)** di CV Builder untuk mengubah deskripsi pengalaman menjadi poin ATS berdampak.
+2. **Multi-Versi CV & Kanban Board:**
+   - Simpan banyak versi CV di **CV Builder** dan tautkan versi CV yang dipakai saat mencatat lamaran di **Tracker**.
+   - Tampilan **Grid** & **Kanban Drag-and-Drop** di halaman Tracker.
+3. **Analitik & Jadwal di Dashboard:**
+   - Widget **Target Lamaran Mingguan**, **Jadwal Tes & Interview Terdekat**, serta grafik **Distribusi Tahapan Rekrutmen**.
 
-## Tech Stack (100% Gratis)
-- **Frontend:** Next.js 14 (App Router), TypeScript, Tailwind CSS, Lucide Icons
-- **Backend & Auth:** Supabase (PostgreSQL + Google/Email Auth + Row Level Security)
-- **AI ATS Analyzer:** Google Gemini 1.5 Flash API (dilengkapi fallback evaluasi lokal otomatis)
-- **Hosting:** Vercel
-
-## Cara Menjalankan di Lokal
-
-1. **Install Dependencies**
-   ```bash
-   npm install
-   ```
-
-2. **Setup Database Supabase (Gratis)**
-   - Buat proyek baru di [supabase.com](https://supabase.com).
-   - Buka menu **SQL Editor**, salin seluruh isi file `supabase/schema.sql`, lalu klik **Run**.
-   - Salin `Project URL` dan `anon public key` dari menu **Project Settings > API**.
-
-3. **Konfigurasi Environment Variables**
-   - Salin file `.env.example` menjadi `.env.local`:
-     ```bash
-     cp .env.example .env.local
-     ```
-   - Isi `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, dan `GEMINI_API_KEY` (opsional, dapatkan gratis di [aistudio.google.com](https://aistudio.google.com)).
-
-4. **Jalankan Server Development**
-   ```bash
-   npm run dev
-   ```
-   Buka [http://localhost:3000](http://localhost:3000) di browser.
+## Langkah Update Database (Wajib)
+Jalankan seluruh isi **`supabase/schema.sql`** di **Supabase > SQL Editor** agar kolom `next_schedule`, `schedule_note`, dan `weekly_target` ditambahkan ke tabel Anda.

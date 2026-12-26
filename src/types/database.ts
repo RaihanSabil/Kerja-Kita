@@ -7,6 +7,30 @@ export type ApplicationStatus =
   | 'offering'
   | 'rejected';
 
+export interface UserProfile {
+  id: string;
+  full_name: string | null;
+  email: string | null;
+  phone: string | null;
+  location: string | null;
+  linkedin_url: string | null;
+  portfolio_url: string | null;
+  summary: string | null;
+  skills: string | null;
+  weekly_target: number | null;
+}
+
+export interface SavedCV {
+  id: string;
+  user_id: string;
+  title: string;
+  source_type: 'builder' | 'uploaded';
+  cv_data: CVData;
+  ats_score: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface Application {
   id: string;
   user_id: string;
@@ -18,6 +42,8 @@ export interface Application {
   job_url: string | null;
   job_description: string | null;
   notes: string | null;
+  next_schedule: string | null;
+  schedule_note: string | null;
   applied_date: string;
   updated_at: string;
 }

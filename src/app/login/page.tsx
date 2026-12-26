@@ -63,7 +63,7 @@ export default function LoginPage() {
     } catch (err: any) {
       setMessage({
         type: 'error',
-        text: err.message || 'Terjadi kesalahan autentikasi. Pastikan konfigurasi Supabase sudah benar.',
+        text: err.message || 'Terjadi kesalahan autentikasi.',
       });
     } finally {
       setLoading(false);
@@ -105,7 +105,6 @@ export default function LoginPage() {
             </div>
           )}
 
-          {/* Tombol Google Login */}
           <button
             type="button"
             onClick={handleGoogleLogin}

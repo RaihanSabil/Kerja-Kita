@@ -9,9 +9,9 @@ const plusJakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'KerjaKita — Job Tracker & ATS CV Studio',
+  title: 'KerjaKita — Job Tracker & AI ATS Career Studio',
   description:
-    'Catat progres lamaran kerjamu dan buat CV ramah ATS dalam satu platform modern untuk pencari kerja.',
+    'Catat progres lamaran, kelola multi-versi CV ATS, dan buat Cover Letter serta persiapan interview dengan AI.',
 };
 
 export default function RootLayout({

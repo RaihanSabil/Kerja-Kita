@@ -1,9 +1,21 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import AppShell from '@/components/AppShell';
-import { CVData } from '@/types/database';
-import { Printer, Plus, Trash2, Sparkles } from 'lucide-react';
+import { createClient } from '@/lib/supabase/client';
+import { CVData, SavedCV } from '@/types/database';
+import {
+  Printer,
+  Plus,
+  Trash2,
+  Sparkles,
+  RefreshCw,
+  Save,
+  Wand2,
+  Loader2,
+  FolderOpen,
+  CheckCircle2,
+} from 'lucide-react';
 
 const DEFAULT_CV: CVData = {
   fullName: 'Raka Pratama',
@@ -14,17 +26,17 @@ const DEFAULT_CV: CVData = {
   portfolio: 'github.com/rakapratama',
   summary:
     'Lulusan Teknik / Sains dengan ketertarikan kuat pada analisis data, pemodelan statistik, dan pemecahan masalah berbasis data. Terbiasa mengolah dataset besar menggunakan Python dan SQL.',
-  experiences: [
+    experiences: [
     {
       id: 'exp-1',
       role: 'Data & Analytic Intern',
       company: 'PT Solusi Digital Nusantara',
       period: 'Jan 2026 – Apr 2026',
-      bullets:
-        '• Menganalisis lebih dari 50.000 baris data operasional untuk mengidentifikasi pola efisiensi sebesar 14%.
-• Membangun dashboard otomatis menggunakan Python dan SQL sehingga memangkas waktu pelaporan mingguan hingga 3 jam.',
+      bullets: `• Menganalisis lebih dari 50.000 baris data operasional untuk mengidentifikasi pola efisiensi sebesar 14%.
+• Membangun dashboard otomatis menggunakan Python dan SQL sehingga memangkas waktu pelaporan mingguan hingga 3 jam.`,
     },
   ],
+
   educations: [
     {
       id: 'edu-1',
@@ -38,10 +50,174 @@ const DEFAULT_CV: CVData = {
 };
 
 export default function CVBuilderPage() {
+  const supabase = createClient();
+  const [userId, setUserId] = useState<string | null>(null);
+  const [savedCVs, setSavedCVs] = useState<SavedCV[]>([]);
+  const [activeCvId, setActiveCvId] = useState<string | null>(null);
+  const [cvTitle, setCvTitle] = useState('CV Utama - Data & Analytic');
   const [cv, setCv] = useState<CVData>(DEFAULT_CV);
 
-  const handlePrintPDF = () => {
-    window.print();
+  const [syncing, setSyncing] = useState(false);
+  const [savingCV, setSavingCV] = useState(false);
+  const [enhancingIdx, setEnhancingIdx] = useState<number | null>(null);
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    initData();
+  }, []);
+
+  async function initData() {
+    const { data: auth } = await supabase.auth.getUser();
+    if (!auth.user) {
+      const localCVs = localStorage.getItem('kerjakita_demo_cvs');
+      if (localCVs) setSavedCVs(JSON.parse(localCVs));
+      syncFromProfile(null);
+      return;
+    }
+
+    setUserId(auth.user.id);
+    const { data: cvsData } = await supabase
+      .from('cvs')
+      .select('*')
+      .order('updated_at', { ascending: false });
+
+    if (cvsData && cvsData.length > 0) {
+      setSavedCVs(cvsData as SavedCV[]);
+      const first = cvsData[0] as SavedCV;
+      setActiveCvId(first.id);
+      setCvTitle(first.title);
+      if (first.cv_data && first.cv_data.fullName) {
+        setCv(first.cv_data);
+        return;
+      }
+    }
+    syncFromProfile(auth.user.id);
+  }
+
+  const syncFromProfile = async (uid: string | null = userId) => {
+    setSyncing(true);
+    if (!uid) {
+      const local = localStorage.getItem('kerjakita_demo_profile');
+      if (local) {
+        const p = JSON.parse(local);
+        setCv((prev) => ({
+          ...prev,
+          fullName: p.full_name || prev.fullName,
+          email: p.email || prev.email,
+          phone: p.phone || prev.phone,
+          location: p.location || prev.location,
+          linkedin: p.linkedin_url || prev.linkedin,
+          portfolio: p.portfolio_url || prev.portfolio,
+          summary: p.summary || prev.summary,
+          skills: p.skills || prev.skills,
+        }));
+      }
+      setSyncing(false);
+      return;
+    }
+
+    const { data } = await supabase.from('profiles').select('*').eq('id', uid).single();
+    if (data) {
+      setCv((prev) => ({
+        ...prev,
+        fullName: data.full_name || prev.fullName,
+        email: data.email || prev.email,
+        phone: data.phone || prev.phone,
+        location: data.location || prev.location,
+        linkedin: data.linkedin_url || prev.linkedin,
+        portfolio: data.portfolio_url || prev.portfolio,
+        summary: data.summary || prev.summary,
+        skills: data.skills || prev.skills,
+      }));
+    }
+    setSyncing(false);
+  };
+
+  const handleSaveCV = async () => {
+    setSavingCV(true);
+    setToastMsg(null);
+
+    if (!userId) {
+      const id = activeCvId || crypto.randomUUID();
+      const newEntry: SavedCV = {
+        id,
+        user_id: 'demo',
+        title: cvTitle,
+        source_type: 'builder',
+        cv_data: cv,
+        ats_score: null,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+      };
+      const updated = activeCvId
+        ? savedCVs.map((c) => (c.id === activeCvId ? newEntry : c))
+        : [newEntry, ...savedCVs];
+      setSavedCVs(updated);
+      setActiveCvId(id);
+      localStorage.setItem('kerjakita_demo_cvs', JSON.stringify(updated));
+      setToastMsg(`Versi "${cvTitle}" tersimpan!`);
+      setSavingCV(false);
+      return;
+    }
+
+    if (activeCvId) {
+      await supabase
+        .from('cvs')
+        .update({ title: cvTitle, cv_data: cv, updated_at: new Date().toISOString() })
+        .eq('id', activeCvId);
+    } else {
+      const { data } = await supabase
+        .from('cvs')
+        .insert([{ user_id: userId, title: cvTitle, source_type: 'builder', cv_data: cv }])
+        .select()
+        .single();
+      if (data) setActiveCvId(data.id);
+    }
+
+    const { data: refreshed } = await supabase
+      .from('cvs')
+      .select('*')
+      .order('updated_at', { ascending: false });
+    if (refreshed) setSavedCVs(refreshed as SavedCV[]);
+    setToastMsg(`Versi "${cvTitle}" berhasil disimpan ke akun!`);
+    setSavingCV(false);
+  };
+
+  const handleCreateNewVersion = () => {
+    setActiveCvId(null);
+    setCvTitle(`CV Baru #${savedCVs.length + 1}`);
+    syncFromProfile();
+  };
+
+  const handleSelectSavedCV = (item: SavedCV) => {
+    setActiveCvId(item.id);
+    setCvTitle(item.title);
+    if (item.cv_data) setCv(item.cv_data);
+  };
+
+  const handleEnhanceBullet = async (idx: number) => {
+    setEnhancingIdx(idx);
+    try {
+      const exp = cv.experiences[idx];
+      const res = await fetch('/api/ai-assistant', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'enhance_bullets',
+          role: exp.role,
+          company: exp.company,
+          bullets: exp.bullets,
+        }),
+      });
+      const data = await res.json();
+      if (data.result) {
+        const updated = [...cv.experiences];
+        updated[idx].bullets = data.result;
+        setCv({ ...cv, experiences: updated });
+      }
+    } finally {
+      setEnhancingIdx(null);
+    }
   };
 
   const addExperience = () => {
@@ -69,20 +245,74 @@ export default function CVBuilderPage() {
 
   return (
     <AppShell>
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">ATS CV Builder</h1>
-          <p className="text-sm text-slate-500">
-            Format 1 kolom standar ATS. Edit di kiri, lihat hasil langsung di kanan, lalu simpan sebagai PDF.
-          </p>
+      {toastMsg && (
+        <div className="mb-4 p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
+          <CheckCircle2 className="w-4 h-4 shrink-0" /> {toastMsg}
         </div>
-        <button
-          onClick={handlePrintPDF}
-          className="inline-flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-4 py-2.5 rounded-xl shadow-sm transition"
-        >
-          <Printer className="w-4 h-4" />
-          Download / Cetak PDF
-        </button>
+      )}
+
+      {/* Top Bar: Multi-CV Selector & Actions */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6 bg-white p-4 rounded-2xl border border-slate-200/90">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-600">
+            <FolderOpen className="w-4 h-4 text-brand-600" /> Versi CV:
+          </div>
+          <select
+            value={activeCvId || 'new'}
+            onChange={(e) => {
+              if (e.target.value === 'new') {
+                handleCreateNewVersion();
+              } else {
+                const found = savedCVs.find((c) => c.id === e.target.value);
+                if (found) handleSelectSavedCV(found);
+              }
+            }}
+            className="text-xs font-bold bg-slate-50 border border-slate-300 rounded-xl px-3 py-2 text-slate-800"
+          >
+            {savedCVs.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.title}
+              </option>
+            ))}
+            <option value="new">+ Buat Versi CV Baru</option>
+          </select>
+
+          <input
+            type="text"
+            value={cvTitle}
+            onChange={(e) => setCvTitle(e.target.value)}
+            placeholder="Nama versi CV..."
+            className="text-xs font-semibold border border-slate-300 rounded-xl px-3 py-2 w-52"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            onClick={() => syncFromProfile()}
+            disabled={syncing}
+            className="inline-flex items-center gap-1.5 bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 text-xs font-semibold px-3 py-2 rounded-xl transition"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
+            Tarik Profil
+          </button>
+
+          <button
+            onClick={handleSaveCV}
+            disabled={savingCV}
+            className="inline-flex items-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition"
+          >
+            {savingCV ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
+            Simpan Versi CV
+          </button>
+
+          <button
+            onClick={() => window.print()}
+            className="inline-flex items-center gap-1.5 bg-brand-600 hover:bg-brand-700 text-white text-xs font-semibold px-3.5 py-2 rounded-xl transition"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            Download PDF
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -159,15 +389,30 @@ export default function CVBuilderPage() {
                 <div key={exp.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
                   <div className="flex justify-between items-center">
                     <span className="text-[11px] font-bold text-slate-400">Pengalaman #{idx + 1}</span>
-                    {cv.experiences.length > 1 && (
+                    <div className="flex items-center gap-2">
                       <button
                         type="button"
-                        onClick={() => removeExperience(exp.id)}
-                        className="text-rose-500 hover:text-rose-700"
+                        onClick={() => handleEnhanceBullet(idx)}
+                        disabled={enhancingIdx === idx}
+                        className="text-[11px] font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-2 py-0.5 rounded-md flex items-center gap-1 transition"
                       >
-                        <Trash2 className="w-3.5 h-3.5" />
+                        {enhancingIdx === idx ? (
+                          <Loader2 className="w-3 h-3 animate-spin" />
+                        ) : (
+                          <Wand2 className="w-3 h-3" />
+                        )}
+                        Sempurnakan AI
                       </button>
-                    )}
+                      {cv.experiences.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() => removeExperience(exp.id)}
+                          className="text-rose-500 hover:text-rose-700"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
                   <input
                     type="text"
@@ -278,23 +523,22 @@ export default function CVBuilderPage() {
         <div className="lg:col-span-7">
           <div className="mb-2 flex items-center gap-1.5 text-xs text-emerald-700 font-semibold">
             <Sparkles className="w-3.5 h-3.5" />
-            Format 100% ATS-Friendly (Tanpa tabel/ikon rumit yang merusak parsing)
+            Format 100% ATS-Friendly (Siap ditautkan ke lamaran di Tracker)
           </div>
 
           <div
             id="ats-cv-preview"
             className="bg-white p-8 sm:p-10 rounded-xl border border-slate-200 shadow-sm text-slate-900 leading-relaxed"
           >
-            {/* Header CV */}
             <div className="border-b-2 border-slate-900 pb-3 mb-4">
               <h1 className="text-2xl font-bold uppercase tracking-wide">{cv.fullName}</h1>
               <p className="text-xs text-slate-700 mt-1">
                 {cv.location} | {cv.phone} | {cv.email}
                 {cv.linkedin ? ` | ${cv.linkedin}` : ''}
+                {cv.portfolio ? ` | ${cv.portfolio}` : ''}
               </p>
             </div>
 
-            {/* Summary */}
             {cv.summary && (
               <div className="mb-4">
                 <h2 className="text-xs font-bold uppercase tracking-wider border-b border-slate-300 pb-1 mb-1.5">
@@ -304,7 +548,6 @@ export default function CVBuilderPage() {
               </div>
             )}
 
-            {/* Experience */}
             <div className="mb-4">
               <h2 className="text-xs font-bold uppercase tracking-wider border-b border-slate-300 pb-1 mb-2">
                 Pengalaman Kerja & Proyek
@@ -323,7 +566,6 @@ export default function CVBuilderPage() {
               </div>
             </div>
 
-            {/* Education */}
             <div className="mb-4">
               <h2 className="text-xs font-bold uppercase tracking-wider border-b border-slate-300 pb-1 mb-2">
                 Pendidikan
@@ -341,7 +583,6 @@ export default function CVBuilderPage() {
               ))}
             </div>
 
-            {/* Skills */}
             <div>
               <h2 className="text-xs font-bold uppercase tracking-wider border-b border-slate-300 pb-1 mb-1.5">
                 Keahlian (Skills)

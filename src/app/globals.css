@@ -8,7 +8,6 @@
   }
 }
 
-/* Print / Export PDF Styling untuk CV ATS */
 @media print {
   body * {
     visibility: hidden;
