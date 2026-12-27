@@ -30,16 +30,11 @@
   * **Target Lamaran Mingguan:** Widget progres pencapaian target lamaran dalam 7 hari terakhir (target mingguan dapat diatur di halaman Profil).
   * **Jadwal Terdekat:** Daftar otomatis jadwal tes/interview mendatang di halaman Dashboard.
   * **Distribusi Tahapan Rekrutmen:** Grafik *progress bar* proporsi lamaran di setiap tahap seleksi.
-* **Perbaikan Stabilitas & Build (`v3.1`):** Penambahan izin eksplisit (`GRANT`) skema `public` untuk peran `authenticated` di Supabase serta perbaikan sintaks *multiline string* (`\n`) untuk kelancaran kompilasi produksi di Vercel.
 
----
-
-## Arsitektur & Teknologi
-
-* **Frontend & Backend API:** Next.js 14 (App Router), React 18, TypeScript
-* **Styling & UI:** Tailwind CSS, Lucide Icons, Font Plus Jakarta Sans
-* **Database & Autentikasi:** Supabase (PostgreSQL, Row Level Security, Supabase Auth)
-* **Kecerdasan Buatan (AI):** Google Generative AI SDK (`@google/generative-ai` — model `gemini-1.5-flash`) dengan sistem *fallback* template cerdas tanpa API Key
+### Versi 3.2 — Editor Poin Otomatis pada Pengalaman Kerja CV Builder
+* **Toolbar Format Poin (`Bullet (•)` vs `Angka (1.)`):** Pengguna dapat memilih gaya daftar *bullet* (`•`) atau bernomor (`1. 2. 3.`) pada setiap pengalaman kerja tanpa perlu mengetik simbol atau angka secara manual.
+* **Tombol `+ Tambah Poin` & Pintasan `Enter`:** Setiap baris poin memiliki indikator simbol/nomor otomatis di sisi kiri. Menekan tombol **Enter** atau klik **`+ Tambah Poin`** langsung menambahkan baris baru ber-bullet/bernomor, serta langsung dirender menggunakan tag HTML `<ul class="list-disc">` / `<ol class="list-decimal">` yang 100% ramah mesin ATS.
+* **Kompatibilitas Mundur (Backward-Compatible):** Data CV versi lama tetap terbaca dan otomatis dipecah menjadi poin-poin terstruktur tanpa perlu mengubah skema database Supabase.
 
 ---
 
@@ -47,12 +42,9 @@
 
 ### 1. Konfigurasi Database Supabase
 1. Buat proyek baru di [Supabase](https://supabase.com).
-2. Buka menu **SQL Editor** di dashboard Supabase.
-3. Salin dan jalankan seluruh isi file **`supabase/schema.sql`** (script ini bersifat *idempotent* sehingga aman dijalankan baik untuk proyek baru maupun pembaruan dari versi sebelumnya).
+2. Buka menu **SQL Editor** dan jalankan seluruh isi file **`supabase/schema.sql`** (jika sudah pernah dijalankan pada v3.0/v3.1, tidak perlu dijalankan ulang karena struktur database tidak berubah).
 
 ### 2. Pengaturan Environment Variables
-Salin file `.env.example` menjadi `.env.local` (untuk lokal) dan masukkan variabel yang sama ke menu **Settings > Environment Variables** di dashboard **Vercel**:
-
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
@@ -61,19 +53,7 @@ GEMINI_API_KEY=your-gemini-api-key
 
 ### 3. Menjalankan di Lokal & Deploy ke Vercel
 ```bash
-# Install dependensi
 npm install
-
-# Jalankan server development
 npm run dev
-
-# Uji kompilasi produksi (memastikan bebas error sebelum push)
 npm run build
-```
-
-Untuk memperbarui repository GitHub yang sudah terhubung ke Vercel:
-```bash
-git add .
-git commit -m "chore: update KerjaKita v3.1 with build fix and unified README"
-git push
 ```

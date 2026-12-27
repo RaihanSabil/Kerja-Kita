@@ -1,9 +1,8 @@
 -- =========================================================================
--- SKEMA DATABASE SUPABASE UNTUK KERJAKITA v3 (JOB TRACKER + AI CAREER SUITE)
+-- SKEMA DATABASE SUPABASE UNTUK KERJAKITA v3.2 (JOB TRACKER + AI CAREER SUITE)
 -- Jalankan seluruh script ini di SQL Editor pada dashboard Supabase Anda
 -- =========================================================================
 
--- 1. Tabel Profiles (Master Data User & Target Mingguan)
 CREATE TABLE IF NOT EXISTS public.profiles (
   id UUID PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
   full_name TEXT,
@@ -22,7 +21,6 @@ CREATE TABLE IF NOT EXISTS public.profiles (
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS skills TEXT;
 ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS weekly_target INT4 DEFAULT 5;
 
--- 2. Tabel CVs (Manajemen Multi-Versi CV Builder)
 CREATE TABLE IF NOT EXISTS public.cvs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
@@ -36,7 +34,6 @@ CREATE TABLE IF NOT EXISTS public.cvs (
   updated_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- 3. Tabel Applications (Tracker Lamaran Kerja + Jadwal Tes/Interview + Tautan CV)
 CREATE TABLE IF NOT EXISTS public.applications (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
@@ -59,7 +56,6 @@ CREATE TABLE IF NOT EXISTS public.applications (
 ALTER TABLE public.applications ADD COLUMN IF NOT EXISTS next_schedule TIMESTAMPTZ;
 ALTER TABLE public.applications ADD COLUMN IF NOT EXISTS schedule_note TEXT;
 
--- 4. Tabel Application Logs (Riwayat Perubahan Status)
 CREATE TABLE IF NOT EXISTS public.application_logs (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   application_id UUID NOT NULL REFERENCES public.applications(id) ON DELETE CASCADE,
@@ -69,9 +65,6 @@ CREATE TABLE IF NOT EXISTS public.application_logs (
   changed_at TIMESTAMPTZ DEFAULT NOW()
 );
 
--- =========================================================================
--- HAK AKSES (GRANT) & ROW LEVEL SECURITY (RLS)
--- =========================================================================
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON ALL TABLES IN SCHEMA public TO authenticated;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO authenticated;
@@ -118,9 +111,6 @@ CREATE POLICY "Users can insert logs for own applications" ON public.application
     )
   );
 
--- =========================================================================
--- TRIGGER OTOMATIS SAAT USER BARU REGISTER & BACKFILL USER LAMA
--- =========================================================================
 CREATE OR REPLACE FUNCTION public.handle_new_user()
 RETURNS TRIGGER AS $$
 BEGIN

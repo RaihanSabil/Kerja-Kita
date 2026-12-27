@@ -8,39 +8,57 @@ export async function POST(request: Request) {
     const apiKey = process.env.GEMINI_API_KEY;
     const hasGemini = apiKey && apiKey !== 'your-gemini-api-key';
 
-    // 1. ACTION: Enhance CV Bullet Points
+    // 1. ACTION: Enhance CV Bullet Points (Menerima array/string, mengembalikan array bullet bersih tanpa simbol ganda)
     if (action === 'enhance_bullets') {
       const { role, company, bullets } = body;
-      if (!bullets || bullets.trim().length < 5) {
-        return NextResponse.json({ error: 'Isi poin pengalaman terlebih dahulu.' }, { status: 400 });
+      const rawPoints: string[] = Array.isArray(bullets)
+        ? bullets.map((b) => String(b).trim()).filter(Boolean)
+        : String(bullets || '')
+            .split('\n')
+            .map((l) => l.replace(/^[•\-*]\s*/, '').trim())
+            .filter(Boolean);
+
+      if (rawPoints.length === 0) {
+        return NextResponse.json({ error: 'Isi minimal satu poin pengalaman terlebih dahulu.' }, { status: 400 });
       }
 
       if (hasGemini) {
         const genAI = new GoogleGenerativeAI(apiKey);
         const model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
         const prompt = `Kamu adalah pakar penyusun CV ATS profesional Indonesia.
-Ubah poin-poin pengalaman kerja berikut menjadi 2-3 bullet points standar ATS dalam Bahasa Indonesia yang kuat, diawali kata kerja aktif (Action Verbs), dan menekankan dampak/hasil terukur (tambahkan placeholder angka seperti [X%] jika belum ada angka).
-Langsung tulis hasilnya berupa daftar bullet points dengan simbol "• " tanpa kata pengantar.
+Ubah poin-poin pengalaman kerja berikut menjadi 2-4 poin pencapaian standar ATS dalam Bahasa Indonesia yang kuat, diawali kata kerja aktif (Action Verbs), dan menekankan dampak terukur (tambahkan placeholder angka seperti [X%] jika belum ada angka).
+ATURAN PENTING: Kembalikan HANYA array JSON berisi string kalimat polos TANPA simbol bullet (•, -, *) di awal kalimat, dan TANPA markdown backticks. Contoh:
+["Mengembangkan sistem analisis data...", "Meningkatkan efisiensi kerja tim sebesar 20%..."]
 
 Posisi: ${role || '-'}
 Perusahaan: ${company || '-'}
 Draf awal:
-${bullets}`;
+${rawPoints.map((p, i) => `${i + 1}. ${p}`).join('\n')}`;
+
         const result = await model.generateContent(prompt);
-        return NextResponse.json({ result: result.response.text().trim() });
+        const cleaned = result.response.text().replace(/```json|```/g, '').trim();
+        try {
+          const parsedArray = JSON.parse(cleaned);
+          if (Array.isArray(parsedArray)) {
+            const normalized = parsedArray
+              .map((item) => String(item).replace(/^[•\-*]\s*/, '').trim())
+              .filter(Boolean);
+            return NextResponse.json({ points: normalized, result: normalized.join('\n') });
+          }
+        } catch {
+          const fallbackLines = cleaned
+            .split('\n')
+            .map((l) => l.replace(/^[•\-*\d.]+\s*/, '').trim())
+            .filter(Boolean);
+          return NextResponse.json({ points: fallbackLines, result: fallbackLines.join('\n') });
+        }
       }
 
-      const lines = bullets
-        .split('\n')
-        .map((l: string) => l.replace(/^[•\-*]\s*/, '').trim())
-        .filter(Boolean);
-      const enhanced = lines
-        .map(
-          (line: string) =>
-            `• Mengoptimalkan proses ${line.charAt(0).toLowerCase() + line.slice(1)} secara terstruktur sehingga meningkatkan efisiensi operasional tim sebesar [X%].`
-        )
-        .join('\n');
-      return NextResponse.json({ result: enhanced });
+      const enhancedPoints = rawPoints.map(
+        (line) =>
+          `Mengoptimalkan proses ${line.charAt(0).toLowerCase() + line.slice(1)} secara terstruktur sehingga meningkatkan efisiensi operasional tim sebesar [X%].`
+      );
+      return NextResponse.json({ points: enhancedPoints, result: enhancedPoints.join('\n') });
     }
 
     // 2. ACTION: Generate Cover Letter / Application Email

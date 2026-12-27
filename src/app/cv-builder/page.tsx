@@ -15,7 +15,38 @@ import {
   Loader2,
   FolderOpen,
   CheckCircle2,
+  List,
+  ListOrdered,
+  X,
 } from 'lucide-react';
+
+// Helper untuk memecah string bullets lama (jika ada dari database v3.0/3.1) menjadi array poin bersih
+function parseBulletPoints(raw: string): string[] {
+  if (!raw || !raw.trim()) return [''];
+  const lines = raw
+    .split('\n')
+    .map((l) => l.replace(/^[•\-*\d.)]+\s*/, '').trim())
+    .filter((l, idx, arr) => l.length > 0 || arr.length === 1);
+  return lines.length > 0 ? lines : [''];
+}
+
+// Helper mendeteksi apakah teks memakai format angka (1. ) atau bullet (• )
+function detectListStyle(raw: string): 'bullet' | 'number' {
+  if (/^\s*1[.)]\s+/m.test(raw)) return 'number';
+  return 'bullet';
+}
+
+// Helper menggabungkan array poin kembali ke format string sesuai mode list
+function formatBulletPoints(points: string[], style: 'bullet' | 'number'): string {
+  return points
+    .map((p, idx) => {
+      const clean = p.replace(/^[•\-*\d.)]+\s*/, '').trim();
+      if (!clean) return '';
+      return style === 'number' ? `${idx + 1}. ${clean}` : `• ${clean}`;
+    })
+    .filter(Boolean)
+    .join('\n');
+}
 
 const DEFAULT_CV: CVData = {
   fullName: 'Raka Pratama',
@@ -32,8 +63,8 @@ const DEFAULT_CV: CVData = {
       role: 'Data & Analytic Intern',
       company: 'PT Solusi Digital Nusantara',
       period: 'Jan 2026 – Apr 2026',
-      bullets: `• Menganalisis lebih dari 50.000 baris data operasional untuk mengidentifikasi pola efisiensi sebesar 14%.
-• Membangun dashboard otomatis menggunakan Python dan SQL sehingga memangkas waktu pelaporan mingguan hingga 3 jam.`,
+      bullets:
+        '• Menganalisis lebih dari 50.000 baris data operasional untuk mengidentifikasi pola efisiensi sebesar 14%.\n• Membangun dashboard otomatis menggunakan Python dan SQL sehingga memangkas waktu pelaporan mingguan hingga 3 jam.',
     },
   ],
   educations: [
@@ -56,6 +87,11 @@ export default function CVBuilderPage() {
   const [cvTitle, setCvTitle] = useState('CV Utama - Data & Analytic');
   const [cv, setCv] = useState<CVData>(DEFAULT_CV);
 
+  // Menyimpan gaya list per pengalaman ('bullet' = • atau 'number' = 1. 2. 3.)
+  const [listStyles, setListStyles] = useState<Record<string, 'bullet' | 'number'>>({
+    'exp-1': 'bullet',
+  });
+
   const [syncing, setSyncing] = useState(false);
   const [savingCV, setSavingCV] = useState(false);
   const [enhancingIdx, setEnhancingIdx] = useState<number | null>(null);
@@ -64,6 +100,14 @@ export default function CVBuilderPage() {
   useEffect(() => {
     initData();
   }, []);
+
+  const syncListStylesFromCV = (cvObj: CVData) => {
+    const map: Record<string, 'bullet' | 'number'> = {};
+    cvObj.experiences.forEach((exp) => {
+      map[exp.id] = detectListStyle(exp.bullets);
+    });
+    setListStyles(map);
+  };
 
   async function initData() {
     const { data: auth } = await supabase.auth.getUser();
@@ -87,6 +131,7 @@ export default function CVBuilderPage() {
       setCvTitle(first.title);
       if (first.cv_data && first.cv_data.fullName) {
         setCv(first.cv_data);
+        syncListStylesFromCV(first.cv_data);
         return;
       }
     }
@@ -191,13 +236,82 @@ export default function CVBuilderPage() {
   const handleSelectSavedCV = (item: SavedCV) => {
     setActiveCvId(item.id);
     setCvTitle(item.title);
-    if (item.cv_data) setCv(item.cv_data);
+    if (item.cv_data) {
+      setCv(item.cv_data);
+      syncListStylesFromCV(item.cv_data);
+    }
+  };
+
+  // Mengubah gaya list (Bullet • vs Angka 1. 2. 3.)
+  const handleToggleListStyle = (expIdx: number, style: 'bullet' | 'number') => {
+    const exp = cv.experiences[expIdx];
+    const points = parseBulletPoints(exp.bullets);
+    setListStyles((prev) => ({ ...prev, [exp.id]: style }));
+    const updated = [...cv.experiences];
+    updated[expIdx].bullets = formatBulletPoints(points, style);
+    setCv({ ...cv, experiences: updated });
+  };
+
+  // Mengubah teks salah satu baris poin
+  const handlePointChange = (expIdx: number, pointIdx: number, newValue: string) => {
+    const exp = cv.experiences[expIdx];
+    const style = listStyles[exp.id] || 'bullet';
+    const points = parseBulletPoints(exp.bullets);
+    points[pointIdx] = newValue;
+    const updated = [...cv.experiences];
+    // Simpan menjaga baris kosong sementara agar input tetap tampil saat sedang diketik
+    updated[expIdx].bullets = points
+      .map((p, i) => {
+        const clean = p.replace(/^[•\-*\d.)]+\s*/, '');
+        return style === 'number' ? `${i + 1}. ${clean}` : `• ${clean}`;
+      })
+      .join('\n');
+    setCv({ ...cv, experiences: updated });
+  };
+
+  // Menambah baris poin baru otomatis (dengan simbol • atau nomor urutan berikutnya)
+  const handleAddPoint = (expIdx: number) => {
+    const exp = cv.experiences[expIdx];
+    const style = listStyles[exp.id] || 'bullet';
+    const points = parseBulletPoints(exp.bullets);
+    points.push('');
+    const updated = [...cv.experiences];
+    updated[expIdx].bullets = points
+      .map((p, i) => {
+        const clean = p.replace(/^[•\-*\d.)]+\s*/, '');
+        return style === 'number' ? `${i + 1}. ${clean}` : `• ${clean}`;
+      })
+      .join('\n');
+    setCv({ ...cv, experiences: updated });
+  };
+
+  // Menghapus baris poin tertentu
+  const handleRemovePoint = (expIdx: number, pointIdx: number) => {
+    const exp = cv.experiences[expIdx];
+    const style = listStyles[exp.id] || 'bullet';
+    const points = parseBulletPoints(exp.bullets);
+    if (points.length <= 1) {
+      handlePointChange(expIdx, 0, '');
+      return;
+    }
+    points.splice(pointIdx, 1);
+    const updated = [...cv.experiences];
+    updated[expIdx].bullets = points
+      .map((p, i) => {
+        const clean = p.replace(/^[•\-*\d.)]+\s*/, '');
+        return style === 'number' ? `${i + 1}. ${clean}` : `• ${clean}`;
+      })
+      .join('\n');
+    setCv({ ...cv, experiences: updated });
   };
 
   const handleEnhanceBullet = async (idx: number) => {
     setEnhancingIdx(idx);
     try {
       const exp = cv.experiences[idx];
+      const style = listStyles[exp.id] || 'bullet';
+      const points = parseBulletPoints(exp.bullets).filter(Boolean);
+
       const res = await fetch('/api/ai-assistant', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -205,13 +319,13 @@ export default function CVBuilderPage() {
           action: 'enhance_bullets',
           role: exp.role,
           company: exp.company,
-          bullets: exp.bullets,
+          bullets: points,
         }),
       });
       const data = await res.json();
-      if (data.result) {
+      if (data.points && Array.isArray(data.points)) {
         const updated = [...cv.experiences];
-        updated[idx].bullets = data.result;
+        updated[idx].bullets = formatBulletPoints(data.points, style);
         setCv({ ...cv, experiences: updated });
       }
     } finally {
@@ -220,16 +334,18 @@ export default function CVBuilderPage() {
   };
 
   const addExperience = () => {
+    const newId = crypto.randomUUID();
+    setListStyles((prev) => ({ ...prev, [newId]: 'bullet' }));
     setCv({
       ...cv,
       experiences: [
         ...cv.experiences,
         {
-          id: crypto.randomUUID(),
-          role: 'Posisi / Peran',
-          company: 'Nama Perusahaan / Organisasi',
-          period: 'Bulan Tahun – Bulan Tahun',
-          bullets: '• Jelaskan pencapaian terukur dengan angka...',
+          id: newId,
+          role: '',
+          company: '',
+          period: '',
+          bullets: '• ',
         },
       ],
     });
@@ -378,86 +494,158 @@ export default function CVBuilderPage() {
                 onClick={addExperience}
                 className="text-xs font-semibold text-brand-600 flex items-center gap-1 hover:underline"
               >
-                <Plus className="w-3.5 h-3.5" /> Tambah
+                <Plus className="w-3.5 h-3.5" /> Tambah Pengalaman
               </button>
             </div>
             <div className="space-y-4">
-              {cv.experiences.map((exp, idx) => (
-                <div key={exp.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
-                  <div className="flex justify-between items-center">
-                    <span className="text-[11px] font-bold text-slate-400">Pengalaman #{idx + 1}</span>
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleEnhanceBullet(idx)}
-                        disabled={enhancingIdx === idx}
-                        className="text-[11px] font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-2 py-0.5 rounded-md flex items-center gap-1 transition"
-                      >
-                        {enhancingIdx === idx ? (
-                          <Loader2 className="w-3 h-3 animate-spin" />
-                        ) : (
-                          <Wand2 className="w-3 h-3" />
-                        )}
-                        Sempurnakan AI
-                      </button>
-                      {cv.experiences.length > 1 && (
+              {cv.experiences.map((exp, idx) => {
+                const currentStyle = listStyles[exp.id] || 'bullet';
+                const pointList = parseBulletPoints(exp.bullets);
+
+                return (
+                  <div key={exp.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+                    <div className="flex justify-between items-center">
+                      <span className="text-[11px] font-bold text-slate-500">Pengalaman #{idx + 1}</span>
+                      <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => removeExperience(exp.id)}
-                          className="text-rose-500 hover:text-rose-700"
+                          onClick={() => handleEnhanceBullet(idx)}
+                          disabled={enhancingIdx === idx}
+                          className="text-[11px] font-bold text-brand-700 bg-brand-50 hover:bg-brand-100 border border-brand-200 px-2 py-0.5 rounded-md flex items-center gap-1 transition"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          {enhancingIdx === idx ? (
+                            <Loader2 className="w-3 h-3 animate-spin" />
+                          ) : (
+                            <Wand2 className="w-3 h-3" />
+                          )}
+                          Sempurnakan AI
                         </button>
-                      )}
+                        {cv.experiences.length > 1 && (
+                          <button
+                            type="button"
+                            onClick={() => removeExperience(exp.id)}
+                            className="text-rose-500 hover:text-rose-700"
+                            title="Hapus pengalaman ini"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    <input
+                      type="text"
+                      value={exp.role}
+                      onChange={(e) => {
+                        const updated = [...cv.experiences];
+                        updated[idx].role = e.target.value;
+                        setCv({ ...cv, experiences: updated });
+                      }}
+                      placeholder="Posisi / Peran (misal: Data Analyst Intern)"
+                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                    />
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={exp.company}
+                        onChange={(e) => {
+                          const updated = [...cv.experiences];
+                          updated[idx].company = e.target.value;
+                          setCv({ ...cv, experiences: updated });
+                        }}
+                        placeholder="Nama Perusahaan"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                      />
+                      <input
+                        type="text"
+                        value={exp.period}
+                        onChange={(e) => {
+                          const updated = [...cv.experiences];
+                          updated[idx].period = e.target.value;
+                          setCv({ ...cv, experiences: updated });
+                        }}
+                        placeholder="Periode (Jan 2026 – Apr 2026)"
+                        className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
+                      />
+                    </div>
+
+                    {/* Toolbar Format Poin Otomatis (Bullet • / Angka 1. 2. 3.) */}
+                    <div className="pt-1">
+                      <div className="flex items-center justify-between mb-1.5">
+                        <span className="text-[11px] font-semibold text-slate-600">
+                          Uraian Tugas & Pencapaian:
+                        </span>
+                        <div className="inline-flex items-center bg-white border border-slate-200 rounded-lg p-0.5">
+                          <button
+                            type="button"
+                            onClick={() => handleToggleListStyle(idx, 'bullet')}
+                            title="Gunakan Poin Bullet (•)"
+                            className={`px-2 py-1 rounded-md text-[10px] font-bold flex items-center gap-1 transition ${
+                              currentStyle === 'bullet'
+                                ? 'bg-brand-600 text-white'
+                                : 'text-slate-600 hover:bg-slate-100'
+                            }`}
+                          >
+                            <List className="w-3 h-3" /> Bullet (•)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleToggleListStyle(idx, 'number')}
+                            title="Gunakan Poin Angka (1, 2, 3)"
+                            className={`px-2 py-1 rounded-md text-[10px] font-bold flex items-center gap-1 transition ${
+                              currentStyle === 'number'
+                                ? 'bg-brand-600 text-white'
+                                : 'text-slate-600 hover:bg-slate-100'
+                            }`}
+                          >
+                            <ListOrdered className="w-3 h-3" /> Angka (1.)
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Daftar Input Poin Terstruktur (Otomatis muncul • atau 1., 2., dst) */}
+                      <div className="space-y-1.5">
+                        {pointList.map((pt, pIdx) => (
+                          <div key={pIdx} className="flex items-start gap-1.5">
+                            <span className="mt-1.5 w-5 text-center text-xs font-bold text-brand-600 select-none shrink-0">
+                              {currentStyle === 'number' ? `${pIdx + 1}.` : '•'}
+                            </span>
+                            <input
+                              type="text"
+                              value={pt}
+                              onChange={(e) => handlePointChange(idx, pIdx, e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === 'Enter') {
+                                  e.preventDefault();
+                                  handleAddPoint(idx);
+                                }
+                              }}
+                              placeholder="Tulis pencapaian (tekan Enter atau klik + Tambah Poin)..."
+                              className="flex-1 px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-brand-500"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => handleRemovePoint(idx, pIdx)}
+                              title="Hapus poin ini"
+                              className="mt-1.5 text-slate-400 hover:text-rose-500 p-0.5"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+
+                      <button
+                        type="button"
+                        onClick={() => handleAddPoint(idx)}
+                        className="mt-2 inline-flex items-center gap-1 text-[11px] font-bold text-brand-600 hover:text-brand-700 bg-brand-50/80 hover:bg-brand-100 px-2.5 py-1 rounded-lg transition"
+                      >
+                        <Plus className="w-3 h-3" /> Tambah Poin
+                      </button>
                     </div>
                   </div>
-                  <input
-                    type="text"
-                    value={exp.role}
-                    onChange={(e) => {
-                      const updated = [...cv.experiences];
-                      updated[idx].role = e.target.value;
-                      setCv({ ...cv, experiences: updated });
-                    }}
-                    placeholder="Posisi"
-                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    <input
-                      type="text"
-                      value={exp.company}
-                      onChange={(e) => {
-                        const updated = [...cv.experiences];
-                        updated[idx].company = e.target.value;
-                        setCv({ ...cv, experiences: updated });
-                      }}
-                      placeholder="Perusahaan"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
-                    />
-                    <input
-                      type="text"
-                      value={exp.period}
-                      onChange={(e) => {
-                        const updated = [...cv.experiences];
-                        updated[idx].period = e.target.value;
-                        setCv({ ...cv, experiences: updated });
-                      }}
-                      placeholder="Periode"
-                      className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
-                    />
-                  </div>
-                  <textarea
-                    rows={3}
-                    value={exp.bullets}
-                    onChange={(e) => {
-                      const updated = [...cv.experiences];
-                      updated[idx].bullets = e.target.value;
-                      setCv({ ...cv, experiences: updated });
-                    }}
-                    className="w-full px-2.5 py-1.5 text-xs bg-white border border-slate-300 rounded-lg"
-                  />
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
 
@@ -549,16 +737,35 @@ export default function CVBuilderPage() {
                 Pengalaman Kerja & Proyek
               </h2>
               <div className="space-y-3">
-                {cv.experiences.map((exp) => (
-                  <div key={exp.id}>
-                    <div className="flex justify-between items-baseline">
-                      <span className="text-xs font-bold">{exp.role}</span>
-                      <span className="text-[11px] text-slate-600">{exp.period}</span>
+                {cv.experiences.map((exp) => {
+                  const style = listStyles[exp.id] || detectListStyle(exp.bullets);
+                  const cleanLines = parseBulletPoints(exp.bullets).filter((l) => l.trim().length > 0);
+
+                  return (
+                    <div key={exp.id}>
+                      <div className="flex justify-between items-baseline">
+                        <span className="text-xs font-bold">{exp.role || 'Posisi'}</span>
+                        <span className="text-[11px] text-slate-600">{exp.period}</span>
+                      </div>
+                      <p className="text-xs font-semibold text-slate-700">{exp.company}</p>
+                      {cleanLines.length > 0 && (
+                        style === 'number' ? (
+                          <ol className="list-decimal pl-5 mt-1 space-y-0.5 text-xs text-slate-800">
+                            {cleanLines.map((line, i) => (
+                              <li key={i}>{line}</li>
+                            ))}
+                          </ol>
+                        ) : (
+                          <ul className="list-disc pl-5 mt-1 space-y-0.5 text-xs text-slate-800">
+                            {cleanLines.map((line, i) => (
+                              <li key={i}>{line}</li>
+                            ))}
+                          </ul>
+                        )
+                      )}
                     </div>
-                    <p className="text-xs font-semibold text-slate-700">{exp.company}</p>
-                    <p className="text-xs text-slate-800 whitespace-pre-line mt-1">{exp.bullets}</p>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
 
