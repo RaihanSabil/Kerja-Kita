@@ -1,27 +1,33 @@
 import type { Metadata } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ['latin'],
-  variable: '--font-plus-jakarta',
-  weight: ['400', '500', '600', '700', '800'],
-});
-
 export const metadata: Metadata = {
-  title: 'KerjaKita — Job Tracker & AI ATS Career Studio',
-  description:
-    'Catat progres lamaran, kelola multi-versi CV ATS, dan buat Cover Letter serta persiapan interview dengan AI.',
+  title: 'KerjaKita - ATS Tracker & CV Builder',
+  description: 'Platform pelacak lamaran kerja dan pembuat CV ATS-Friendly',
 };
 
 export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
+}) {
   return (
-    <html lang="id" className={plusJakarta.variable}>
-      <body className="font-sans min-h-screen flex flex-col">{children}</body>
+    <html lang="id">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
+      <body className="font-sans antialiased bg-slate-50 text-slate-900">
+        {children}
+      </body>
     </html>
   );
 }
