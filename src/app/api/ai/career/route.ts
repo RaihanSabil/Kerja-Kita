@@ -22,7 +22,7 @@ export async function POST(req: NextRequest) {
             {
               role: 'system',
               content:
-                'Kamu adalah AI Career Assistant untuk platform Kerja Kita. Jawab dalam Bahasa Indonesia yang profesional, praktis, jujur berdasarkan konteks data pengguna, dan jangan pernah mengarang pengalaman atau pencapaian yang tidak ada di data pengguna.',
+                'Kamu adalah AI Career Assistant untuk platform OurKerja. Jawab dalam Bahasa Indonesia yang profesional, praktis, jujur berdasarkan konteks data pengguna, dan jangan pernah mengarang pengalaman atau pencapaian yang tidak ada di data pengguna.',
             },
             { role: 'user', content: prompt },
           ],

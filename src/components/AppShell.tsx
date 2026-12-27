@@ -82,10 +82,10 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div>
             <span className="text-lg font-extrabold tracking-tight text-slate-900">
-              Kerja<span className="text-indigo-600">Kita</span>
+              Our<span className="text-indigo-600">Kerja</span>
             </span>
             <span className="block -mt-1 text-[10px] font-medium text-slate-400">
-              Career Platform
+              Career Ecosystem
             </span>
           </div>
         </Link>
@@ -151,7 +151,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <Check className="h-4 w-4 stroke-[2.5]" />
           </div>
           <span className="text-base font-extrabold text-slate-900">
-            Kerja<span className="text-indigo-600">Kita</span>
+            Our<span className="text-indigo-600">Kerja</span>
           </span>
         </Link>
         <button

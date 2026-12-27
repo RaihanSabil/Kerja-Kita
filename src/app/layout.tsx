@@ -1,34 +1,23 @@
 import type { Metadata } from 'next';
+import { Inter } from 'next/font/google';
 import './globals.css';
 
+const inter = Inter({ subsets: ['latin'] });
+
 export const metadata: Metadata = {
-  title: 'KerjaKita - ATS Tracker & CV Builder',
-  description: 'Platform pelacak lamaran kerja dan pembuat CV ATS-Friendly',
+  title: 'OurKerja — Ekosistem Karier & Pelacak Lamaran Kerja Berbasis AI',
+  description:
+    'Kelola Master Career Profile, susun CV ATS multi-versi, cocokkan Job Description, latih interview metode STAR, dan pantau progres lamaran kerja dalam satu platform.',
 };
 
 export default function RootLayout({
   children,
-}: {
+}: Readonly<{
   children: React.ReactNode;
-}) {
+}>) {
   return (
     <html lang="id">
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link
-          rel="preconnect"
-          href="https://fonts.gstatic.com"
-          crossOrigin="anonymous"
-        />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
-          rel="stylesheet"
-        />
-      </head>
-      <body
-        style={{ fontFamily: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif" }}
-        className="antialiased bg-[#F8FAFC] text-slate-900"
-      >
+      <body className={`${inter.className} bg-[#F8FAFC] text-slate-900 antialiased`}>
         {children}
       </body>
     </html>

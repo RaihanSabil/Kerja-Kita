@@ -1,59 +1,60 @@
-# KerjaKita — Job Application Tracker & AI ATS Career Studio
+# OurKerja — Ekosistem Karier & Pelacak Lamaran Kerja Berbasis AI
 
-**KerjaKita** adalah aplikasi web terpadu yang dirancang untuk membantu pencari kerja (khususnya *fresh graduate* dan profesional muda di Indonesia) mencatat progres lamaran kerja secara terstruktur, menyusun CV standar ATS (*Applicant Tracking System*), mengecek kecocokan kata kunci lowongan, serta menyiapkan surat lamaran dan latihan *interview* berbasis AI.
-
----
-
-## Ringkasan Evolusi Versi (Changelog Lengkap)
-
-### Versi 1.0 — Fondasi MVP (Job Tracker, ATS CV Builder & ATS Checker)
-* **Sistem Autentikasi & Penyimpanan Cloud:** Integrasi **Supabase Auth** (Login/Register Email & Google OAuth) serta database PostgreSQL dengan kebijakan *Row Level Security* (RLS) agar data tiap pengguna terisolasi dengan aman. Mendukung *Mode Pratinjau (Local Storage)* bagi pengguna yang belum login.
-* **Job Application Tracker (Tampilan Grid):** Pencatatan perusahaan, posisi, portal lowongan, deskripsi pekerjaan, catatan pribadi, serta pembaruan tahapan seleksi (*Administrasi*, *Tes Psikotes*, *Tes Teknik*, *Interview HR*, *Interview User*, *Offering*, hingga *Ditolak/Gugur*) lengkap dengan log riwayat perubahan status (`application_logs`).
-* **ATS CV Builder:** Editor CV 1-kolom bersih yang mengikuti standar mesin pemindai ATS dengan pratinjau langsung kertas A4 (*Live Preview*) dan fitur **Download PDF** siap cetak (`@media print`).
-* **Cek Kelayakan CV ATS (`/api/ats-check`):** Analisis kelengkapan kontak, struktur bagian standar, metrik pencapaian angka, skor kesiapan (0–100), serta rekomendasi kata kunci (*missing keywords*) menggunakan **Google Gemini 1.5 Flash** (dilengkapi mesin analisis heuristik *fallback* jika API Key belum diisi).
-
-### Versi 2.0 — Master Data Profil & Sinkronisasi Otomatis
-* **Halaman Profil (`/profile`):** Penyimpanan master data identitas pelamar (Nama Lengkap, Email, No. WhatsApp, Domisili, LinkedIn, Portofolio, Ringkasan Diri, dan Keahlian Utama) ke tabel `profiles` Supabase.
-* **Trigger Otomatis Database:** Penambahan trigger PostgreSQL (`handle_new_user`) agar setiap akun yang baru mendaftar otomatis dibuatkan baris profil di tabel `public.profiles`.
-* **Sinkronisasi 1-Klik ke CV Builder:** Tombol **"Tarik Profil"** pada CV Builder untuk mengisi otomatis bagian kontak, ringkasan, dan *skills* tanpa mengetik ulang.
-
-### Versi 3.0 & 3.1 — AI Career Suite, Kanban Board, Multi-Versi CV & Dashboard Analitik
-* **Asisten Karir AI (`/api/ai-assistant`):**
-  * **Generator Cover Letter & Email Lamaran:** Pembuatan draf email lamaran profesional (Bahasa Indonesia & Bahasa Inggris) langsung dari panel detail lamaran di Tracker dengan menggabungkan data Profil dan *Job Description*.
-  * **Simulasi Pertanyaan Interview (Mock Interview Prep):** Menghasilkan 5 prediksi pertanyaan HR & User yang relevan beserta kisi-kisi jawaban menggunakan metode **STAR** (*Situation, Task, Action, Result*).
-  * **AI Bullet Point Enhancer:** Tombol **"Sempurnakan AI"** di setiap pengalaman kerja pada CV Builder untuk mengubah deskripsi tugas biasa menjadi kalimat aktif berorientasi dampak standar ATS.
-* **Manajemen Multi-Versi CV & Kanban Board:**
-  * **Simpan Banyak Versi CV:** Pengguna dapat membuat dan menyimpan berbagai versi CV (misalnya *CV Data Analyst*, *CV Software Engineer*) ke tabel `cvs` Supabase dan menautkannya (`cv_id`) saat mencatat lamaran di Tracker.
-  * **Kanban Board (Drag & Drop):** Pengalih tampilan **Grid / Kanban** di halaman Tracker untuk memindahkan kartu lamaran antar-tahapan seleksi secara visual.
-  * **Penjadwalan Tes & Interview:** Penambahan kolom `next_schedule` dan `schedule_note` untuk mencatat tanggal, jam, serta tautan/keterangan psikotes maupun interview.
-* **Dashboard Analitik & Target Mingguan:**
-  * **Target Lamaran Mingguan:** Widget progres pencapaian target lamaran dalam 7 hari terakhir (target mingguan dapat diatur di halaman Profil).
-  * **Jadwal Terdekat:** Daftar otomatis jadwal tes/interview mendatang di halaman Dashboard.
-  * **Distribusi Tahapan Rekrutmen:** Grafik *progress bar* proporsi lamaran di setiap tahap seleksi.
-
-### Versi 3.2 — Editor Poin Otomatis pada Pengalaman Kerja CV Builder
-* **Toolbar Format Poin (`Bullet (•)` vs `Angka (1.)`):** Pengguna dapat memilih gaya daftar *bullet* (`•`) atau bernomor (`1. 2. 3.`) pada setiap pengalaman kerja tanpa perlu mengetik simbol atau angka secara manual.
-* **Tombol `+ Tambah Poin` & Pintasan `Enter`:** Setiap baris poin memiliki indikator simbol/nomor otomatis di sisi kiri. Menekan tombol **Enter** atau klik **`+ Tambah Poin`** langsung menambahkan baris baru ber-bullet/bernomor, serta langsung dirender menggunakan tag HTML `<ul class="list-disc">` / `<ol class="list-decimal">` yang 100% ramah mesin ATS.
-* **Kompatibilitas Mundur (Backward-Compatible):** Data CV versi lama tetap terbaca dan otomatis dipecah menjadi poin-poin terstruktur tanpa perlu mengubah skema database Supabase.
+**OurKerja** adalah platform manajemen karier terpadu (*all-in-one career workspace*) yang membantu pencari kerja mengelola seluruh siklus pencarian kerja dalam satu tempat: mulai dari penyimpanan data karier terpusat, pembuatan CV ATS multi-versi, pencocokan deskripsi lowongan (*Job Description Matcher*), simulasi wawancara metode STAR, hingga analitik corong rekrutmen (*Funnel Analytics*).
 
 ---
 
-## Panduan Instalasi & Deployment
+## Fitur Utama
 
-### 1. Konfigurasi Database Supabase
-1. Buat proyek baru di [Supabase](https://supabase.com).
-2. Buka menu **SQL Editor** dan jalankan seluruh isi file **`supabase/schema.sql`** (jika sudah pernah dijalankan pada v3.0/v3.1, tidak perlu dijalankan ulang karena struktur database tidak berubah).
+### 1. Workspace & Produktivitas
+* **Dashboard Action Center:** Ringkasan metrik progres lamaran, target mingguan, jadwal seleksi terdekat, serta daftar pengingat otomatis untuk lamaran aktif yang perlu di-*follow-up* (>7 hari).
+* **Job Tracker (Kanban & Daftar):** Pencatatan lamaran kerja lintas tahapan (*Administrasi, Psikotes, Tes Teknik, Interview HR, Interview User, Offering, Rejected*) lengkap dengan catatan *recruiter* dan tautan lowongan.
+* **Career Calendar & Reminder:** Kalender bulanan interaktif untuk memantau jadwal psikotes, wawancara, serta tenggat *follow-up* agar tidak ada jadwal yang terlewat.
+* **Funnel Conversion Analytics:** Analisis rasio konversi tiap tahap seleksi, perbandingan efektivitas portal lowongan (LinkedIn, Glints, Kalibrr, JobStreet, dll.), serta ekspor laporan progres ke format **CSV/Excel** maupun **PDF**.
 
-### 2. Pengaturan Environment Variables
-```env
-NEXT_PUBLIC_SUPABASE_URL=https://your-project-id.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-public-key
-GEMINI_API_KEY=your-gemini-api-key
-```
+### 2. Career Studio
+* **Master Career Profile:** Sumber data tunggal (*single source of truth*) untuk menyimpan identitas, ringkasan profesional, bank pengalaman kerja, pendidikan, proyek/portofolio, dan keahlian cukup satu kali.
+* **CV Builder ATS-Friendly Multi-Versi:** Menarik data langsung dari *Master Profile* dan mengelola beberapa versi CV berbeda untuk tiap posisi target dengan pratinjau dokumen siap cetak PDF.
+* **Cek ATS (ATS Checker):** Pemeriksaan kelengkapan struktur, kata kunci, dan keterbacaan dokumen CV sebelum dikirimkan ke sistem rekrutmen.
+* **Cover Letter & Email Generator:** Pembuatan draf surat lamaran kerja, email *follow-up recruiter*, dan ucapan terima kasih pasca-interview otomatis dari data *Master Profile* dan *Job Tracker*.
 
-### 3. Menjalankan di Lokal & Deploy ke Vercel
-```bash
-npm install
-npm run dev
-npm run build
-```
+### 3. AI Career Tools
+* **Job Description (JD) Matcher:** Membandingkan isi CV dengan deskripsi lowongan untuk menghitung skor kecocokan, memetakan kata kunci yang sudah ada vs yang masih kurang, dan memberi rekomendasi penyesuaian CV.
+* **AI Interview Simulator (Metode STAR):** Latihan simulasi pertanyaan wawancara HR maupun User yang mengevaluasi kelengkapan struktur **Situation, Task, Action, Result** serta memberikan contoh perbaikan jawaban.
+* **AI Career Assistant:** Asisten karier kontekstual dengan kendali privasi data (*Master Profile* & *Job Tracker*) untuk menyusun perkenalan diri 60 detik, draf komunikasi *recruiter*, dan strategi persiapan seleksi.
+
+---
+
+## Teknologi yang Digunakan
+* **Frontend & Framework:** Next.js 14 (App Router), React, TypeScript, Tailwind CSS, Lucide Icons
+* **Backend & Database:** Supabase (PostgreSQL, Authentication, Row Level Security)
+* **AI Engine:** OpenAI / Google Gemini API (dilengkapi *Smart Fallback Engine* bawaan)
+
+---
+
+## Panduan Instalasi & Pengembangan Lokal
+
+1. **Instalasi Dependensi:**
+   ```bash
+   npm install
+   ```
+
+2. **Konfigurasi Environment Variables:**
+   Salin `.env.example` menjadi `.env.local` dan lengkapi kredensial proyek Anda:
+   ```env
+   NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_anon_key
+
+   # Opsional: Aktifkan LLM eksternal untuk AI Career Tools
+   OPENAI_API_KEY=your_openai_api_key
+   GEMINI_API_KEY=your_gemini_api_key
+   ```
+
+3. **Migrasi Database Supabase:**
+   Jalankan skrip SQL di folder `supabase/` melalui **SQL Editor** di Dashboard Supabase untuk menyiapkan tabel `profiles`, `applications`, `career_profiles`, `cvs`, `ai_sessions`, dan `cover_letters` beserta kebijakan RLS.
+
+4. **Jalankan Server Pengembangan:**
+   ```bash
+   npm run dev
+   ```
+   Buka `http://localhost:3000` di browser Anda.
