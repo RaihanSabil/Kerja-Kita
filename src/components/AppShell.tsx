@@ -1,104 +1,185 @@
 'use client';
 
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutDashboard, Briefcase, FileText, CheckSquare, UserCircle, LogOut } from 'lucide-react';
+import {
+  LayoutGrid,
+  Briefcase,
+  CalendarDays,
+  BarChart3,
+  FileText,
+  CheckSquare,
+  UserCheck,
+  MailPlus,
+  FileSearch,
+  Mic,
+  Bot,
+  Settings,
+  LogOut,
+  Check,
+  Menu,
+  X,
+} from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
-
-const NAV_ITEMS = [
-  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/tracker', label: 'Tracker', icon: Briefcase },
-  { href: '/cv-builder', label: 'CV Builder', icon: FileText },
-  { href: '/ats-checker', label: 'Cek ATS', icon: CheckSquare },
-  { href: '/profile', label: 'Profil', icon: UserCircle },
-];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
   const supabase = createClient();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     router.push('/login');
-    router.refresh();
   };
 
+  const navGroups = [
+    {
+      label: 'Workspace',
+      items: [
+        { name: 'Dashboard', href: '/dashboard', icon: LayoutGrid },
+        { name: 'Job Tracker', href: '/tracker', icon: Briefcase },
+        { name: 'Career Calendar', href: '/calendar', icon: CalendarDays },
+        { name: 'Funnel Analytics', href: '/analytics', icon: BarChart3 },
+      ],
+    },
+    {
+      label: 'Career Studio',
+      items: [
+        { name: 'Master Profile', href: '/career-profile', icon: UserCheck },
+        { name: 'CV Builder', href: '/cv-builder', icon: FileText },
+        { name: 'Cek ATS', href: '/ats-checker', icon: CheckSquare },
+        { name: 'Cover Letter & Email', href: '/cover-letter', icon: MailPlus },
+      ],
+    },
+    {
+      label: 'AI Career Tools',
+      items: [
+        { name: 'JD Matcher', href: '/jd-matcher', icon: FileSearch },
+        { name: 'Interview Simulator', href: '/interview-simulator', icon: Mic },
+        { name: 'Career Assistant', href: '/assistant', icon: Bot },
+      ],
+    },
+    {
+      label: 'Akun',
+      items: [
+        { name: 'Profil & Target', href: '/profile', icon: Settings },
+      ],
+    },
+  ];
+
+  const SidebarContent = () => (
+    <div className="flex h-full flex-col justify-between overflow-y-auto px-4 py-5">
+      <div>
+        <Link
+          href="/dashboard"
+          onClick={() => setMobileOpen(false)}
+          className="mb-6 flex items-center gap-2.5 px-2"
+        >
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-600 text-white shadow-sm">
+            <Check className="h-5 w-5 stroke-[2.5]" />
+          </div>
+          <div>
+            <span className="text-lg font-extrabold tracking-tight text-slate-900">
+              Kerja<span className="text-indigo-600">Kita</span>
+            </span>
+            <span className="block -mt-1 text-[10px] font-medium text-slate-400">
+              Career Platform
+            </span>
+          </div>
+        </Link>
+
+        <div className="space-y-5">
+          {navGroups.map((group) => (
+            <div key={group.label}>
+              <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                {group.label}
+              </p>
+              <nav className="space-y-0.5">
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const active = pathname === item.href;
+                  return (
+                    <Link
+                      key={item.name}
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
+                      className={`flex items-center gap-3 rounded-xl px-3.5 py-2 text-sm transition-colors ${
+                        active
+                          ? 'bg-indigo-50 font-semibold text-indigo-600'
+                          : 'font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+                      }`}
+                    >
+                      <Icon
+                        className={`h-4 w-4 ${
+                          active ? 'text-indigo-600' : 'text-slate-400'
+                        }`}
+                      />
+                      {item.name}
+                    </Link>
+                  );
+                })}
+              </nav>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-6 border-t border-slate-100 pt-3">
+        <button
+          type="button"
+          onClick={handleLogout}
+          className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-600 transition-colors hover:bg-red-50 hover:text-red-600"
+        >
+          <LogOut className="h-4 w-4 text-slate-400" />
+          Keluar Akun
+        </button>
+      </div>
+    </div>
+  );
+
   return (
-    <div className="min-h-screen flex flex-col md:flex-row bg-slate-50">
-      <aside className="hidden md:flex md:w-64 md:flex-col md:fixed md:inset-y-0 bg-white border-r border-slate-200/80 z-20">
-        <div className="h-16 flex items-center px-6 border-b border-slate-100">
-          <Link href="/dashboard">
-            <img src="/assets/logo.svg" alt="KerjaKita" className="h-7 w-auto" />
-          </Link>
-        </div>
-
-        <nav className="flex-1 px-3 py-5 space-y-1.5">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition ${
-                  active
-                    ? 'bg-brand-50 text-brand-700'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                <Icon className={`w-5 h-5 ${active ? 'text-brand-600' : 'text-slate-400'}`} />
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-
-        <div className="p-4 border-t border-slate-100">
-          <button
-            onClick={handleLogout}
-            className="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-600 transition"
-          >
-            <LogOut className="w-5 h-5" />
-            Keluar Akun
-          </button>
-        </div>
+    <div className="flex min-h-screen bg-[#F8FAFC] text-slate-900 print:block print:bg-white">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 border-r border-slate-200 bg-white lg:block print:hidden">
+        <SidebarContent />
       </aside>
 
-      <header className="md:hidden sticky top-0 z-20 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 h-14 flex items-center justify-between">
-        <Link href="/dashboard">
-          <img src="/assets/logo.svg" alt="KerjaKita" className="h-6 w-auto" />
+      <div className="fixed inset-x-0 top-0 z-30 flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden print:hidden">
+        <Link href="/dashboard" className="flex items-center gap-2">
+          <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white">
+            <Check className="h-4 w-4 stroke-[2.5]" />
+          </div>
+          <span className="text-base font-extrabold text-slate-900">
+            Kerja<span className="text-indigo-600">Kita</span>
+          </span>
         </Link>
         <button
-          onClick={handleLogout}
-          className="text-xs font-semibold text-slate-500 hover:text-rose-600 flex items-center gap-1"
+          type="button"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="rounded-lg p-2 text-slate-600 hover:bg-slate-100"
         >
-          <LogOut className="w-4 h-4" /> Keluar
+          {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
-      </header>
+      </div>
 
-      <main className="flex-1 md:pl-64 pb-20 md:pb-8">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 py-6 md:py-8">{children}</div>
+      {mobileOpen && (
+        <div className="fixed inset-0 z-40 flex lg:hidden print:hidden">
+          <div
+            className="fixed inset-0 bg-slate-900/40"
+            onClick={() => setMobileOpen(false)}
+          />
+          <div className="relative w-64 max-w-xs bg-white shadow-xl">
+            <SidebarContent />
+          </div>
+        </div>
+      )}
+
+      <main className="flex-1 pt-14 lg:pl-60 lg:pt-0 print:pl-0 print:pt-0">
+        <div className="mx-auto max-w-7xl px-4 py-6 sm:px-8 sm:py-8 print:max-w-none print:p-0">
+          {children}
+        </div>
       </main>
-
-      <nav className="md:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 grid grid-cols-5 h-16">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex flex-col items-center justify-center gap-1 text-[10px] font-semibold ${
-                active ? 'text-brand-600' : 'text-slate-500'
-              }`}
-            >
-              <Icon className="w-5 h-5" />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </nav>
     </div>
   );
 }
