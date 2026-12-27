@@ -25,10 +25,12 @@ export async function createClient() {
             );
           } catch {
             // Diabaikan jika dipanggil dari Server Component.
-            // Bisa diabaikan selama middleware me-refresh sesi pengguna.
           }
         },
       },
     }
   );
 }
+
+// Alias agar import di auth/callback/route.ts tetap berfungsi
+export const createServerSupabaseClient = createClient;
