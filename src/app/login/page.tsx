@@ -1,45 +1,32 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Mail, Lock, Loader2, ArrowLeft } from 'lucide-react';
+import { Check, ArrowRight, Mail, Lock, User, AlertCircle } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
   const supabase = createClient();
 
   const [isRegister, setIsRegister] = useState(false);
+  const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [fullName, setFullName] = useState('');
   const [loading, setLoading] = useState(false);
-  const [message, setMessage] = useState<{ type: 'error' | 'success'; text: string } | null>(null);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [infoMsg, setInfoMsg] = useState('');
 
-  const handleGoogleLogin = async () => {
-    setLoading(true);
-    setMessage(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      },
-    });
-    if (error) {
-      setMessage({ type: 'error', text: error.message });
-      setLoading(false);
-    }
-  };
-
-  const handleEmailAuth = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    setMessage(null);
+    setErrorMsg('');
+    setInfoMsg('');
 
     try {
       if (isRegister) {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
@@ -47,10 +34,13 @@ export default function LoginPage() {
           },
         });
         if (error) throw error;
-        setMessage({
-          type: 'success',
-          text: 'Akun berhasil dibuat! Silakan cek email untuk verifikasi atau langsung masuk.',
-        });
+        if (data.session) {
+          router.push('/dashboard');
+        } else {
+          setInfoMsg(
+            'Pendaftaran berhasil! Silakan cek kotak masuk email Anda untuk konfirmasi akun sebelum masuk.'
+          );
+        }
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email,
@@ -58,123 +48,129 @@ export default function LoginPage() {
         });
         if (error) throw error;
         router.push('/dashboard');
-        router.refresh();
       }
-    } catch (err: any) {
-      setMessage({
-        type: 'error',
-        text: err.message || 'Terjadi kesalahan autentikasi.',
-      });
+    } catch (err: unknown) {
+      const message =
+        err instanceof Error ? err.message : 'Terjadi kesalahan saat memproses autentikasi.';
+      setErrorMsg(message);
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col justify-center px-4 py-12">
-      <div className="max-w-md w-full mx-auto">
-        <Link
-          href="/"
-          className="inline-flex items-center gap-1.5 text-sm text-slate-500 hover:text-slate-900 mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" /> Kembali ke Beranda
+    <div className="flex min-h-screen flex-col justify-center bg-[#F8FAFC] px-4 py-12 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md">
+        <Link href="/" className="flex items-center justify-center gap-2.5">
+          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+            <Check className="h-5 w-5 stroke-[2.5]" />
+          </div>
+          <span className="text-2xl font-extrabold tracking-tight text-slate-900">
+            Our<span className="text-indigo-600">Kerja</span>
+          </span>
         </Link>
 
-        <div className="bg-white p-6 sm:p-8 rounded-2xl border border-slate-200 shadow-sm">
-          <div className="mb-6">
-            <img src="/assets/logo.svg" alt="KerjaKita" className="h-8 mb-4" />
-            <h1 className="text-2xl font-bold text-slate-900">
-              {isRegister ? 'Buat Akun Baru' : 'Selamat Datang Kembali'}
-            </h1>
-            <p className="text-sm text-slate-500 mt-1">
-              {isRegister
-                ? 'Simpan semua riwayat lamaran dan CV ATS kamu secara gratis.'
-                : 'Masuk untuk memantau progres lamaran kerjamu.'}
-            </p>
-          </div>
+        <h1 className="mt-6 text-center text-2xl font-extrabold text-slate-900">
+          {isRegister ? 'Buat Akun OurKerja Baru' : 'Masuk ke Workspace OurKerja'}
+        </h1>
+        <p className="mt-2 text-center text-sm text-slate-500">
+          {isRegister
+            ? 'Mulai kelola Master Profile, CV ATS, dan pelacak lamaran kerja Anda.'
+            : 'Lanjutkan pengelolaan karier, CV ATS, dan jadwal seleksi Anda.'}
+        </p>
+      </div>
 
-          {message && (
-            <div
-              className={`mb-4 p-3 rounded-xl text-xs font-medium border ${
-                message.type === 'error'
-                  ? 'bg-rose-50 text-rose-700 border-rose-200'
-                  : 'bg-emerald-50 text-emerald-700 border-emerald-200'
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="rounded-2xl border border-slate-200 bg-white px-6 py-8 shadow-sm sm:px-8">
+          <div className="mb-6 grid grid-cols-2 rounded-xl bg-slate-100 p-1">
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister(false);
+                setErrorMsg('');
+                setInfoMsg('');
+              }}
+              className={`rounded-lg py-2 text-xs font-semibold transition ${
+                !isRegister
+                  ? 'bg-white text-indigo-600 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
-              {message.text}
+              Masuk
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setIsRegister(true);
+                setErrorMsg('');
+                setInfoMsg('');
+              }}
+              className={`rounded-lg py-2 text-xs font-semibold transition ${
+                isRegister
+                  ? 'bg-white text-indigo-600 shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              Daftar Akun
+            </button>
+          </div>
+
+          {errorMsg && (
+            <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
+              <span>{errorMsg}</span>
             </div>
           )}
 
-          <button
-            type="button"
-            onClick={handleGoogleLogin}
-            disabled={loading}
-            className="w-full flex items-center justify-center gap-2.5 bg-white hover:bg-slate-50 text-slate-700 font-semibold py-2.5 px-4 border border-slate-300 rounded-xl transition text-sm"
-          >
-            <svg className="w-4 h-4" viewBox="0 0 24 24">
-              <path
-                fill="#4285F4"
-                d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"
-              />
-            </svg>
-            Lanjutkan dengan Google
-          </button>
-
-          <div className="relative my-6">
-            <div className="absolute inset-0 flex items-center">
-              <div className="w-full border-t border-slate-200" />
+          {infoMsg && (
+            <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-800">
+              {infoMsg}
             </div>
-            <div className="relative flex justify-center text-xs uppercase">
-              <span className="bg-white px-2 text-slate-400">atau dengan email</span>
-            </div>
-          </div>
+          )}
 
-          <form onSubmit={handleEmailAuth} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-4">
             {isRegister && (
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
-                <input
-                  type="text"
-                  required
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Contoh: Budi Santoso"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"
-                />
+                <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                  Nama Lengkap
+                </label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
+                  <input
+                    type="text"
+                    required
+                    value={fullName}
+                    onChange={(e) => setFullName(e.target.value)}
+                    placeholder="Nama lengkap Anda"
+                    className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-sm focus:border-indigo-500 focus:outline-none"
+                  />
+                </div>
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Alamat Email
+              </label>
               <div className="relative">
-                <Mail className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <Mail className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
                 <input
                   type="email"
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="nama@email.com"
-                  className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-sm focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Password</label>
+              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+                Kata Sandi
+              </label>
               <div className="relative">
-                <Lock className="w-4 h-4 text-slate-400 absolute left-3.5 top-3" />
+                <Lock className="pointer-events-none absolute left-3.5 top-3 h-4 w-4 text-slate-400" />
                 <input
                   type="password"
                   required
@@ -182,7 +178,7 @@ export default function LoginPage() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Minimal 6 karakter"
-                  className="w-full pl-10 pr-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500"
+                  className="w-full rounded-xl border border-slate-200 py-2.5 pl-10 pr-3.5 text-sm focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             </div>
@@ -190,23 +186,25 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-xl text-sm transition flex items-center justify-center gap-2"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
             >
-              {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-              {isRegister ? 'Daftar Sekarang' : 'Masuk ke Dashboard'}
+              {loading
+                ? 'Memproses...'
+                : isRegister
+                ? 'Daftar Sekarang'
+                : 'Masuk ke Dashboard'}
+              <ArrowRight className="h-4 w-4" />
             </button>
           </form>
 
-          <p className="mt-5 text-center text-xs text-slate-600">
-            {isRegister ? 'Sudah punya akun?' : 'Belum punya akun?'}{' '}
-            <button
-              type="button"
-              onClick={() => setIsRegister(!isRegister)}
-              className="text-brand-600 font-semibold hover:underline"
+          <div className="mt-6 border-t border-slate-100 pt-4 text-center">
+            <Link
+              href="/dashboard"
+              className="text-xs font-semibold text-indigo-600 hover:text-indigo-700"
             >
-              {isRegister ? 'Masuk di sini' : 'Daftar gratis'}
-            </button>
-          </p>
+              Atau coba langsung tanpa login (Mode Pratinjau) →
+            </Link>
+          </div>
         </div>
       </div>
     </div>

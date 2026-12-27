@@ -3,27 +3,56 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --background: #f8fafc;
+    --foreground: #0f172a;
+  }
+
   body {
-    @apply bg-slate-50 text-slate-900 antialiased;
+    background-color: var(--background);
+    color: var(--foreground);
   }
 }
 
 @media print {
-  body * {
-    visibility: hidden;
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
   }
-  #ats-cv-preview,
-  #ats-cv-preview * {
-    visibility: visible;
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: 100% !important;
+    height: auto !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
   }
-  #ats-cv-preview {
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: 100%;
-    box-shadow: none !important;
-    border: none !important;
+
+  /* Sembunyikan navigasi & elemen kontrol UI */
+  aside,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  /* Pastikan elemen khusus cetak tampil utuh */
+  .print\:block {
+    display: block !important;
+  }
+
+  /* Reset layout flex/grid agar tidak terpotong atau terdorong keluar halaman */
+  main {
     padding: 0 !important;
     margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    display: block !important;
+  }
+
+  * {
+    box-shadow: none !important;
   }
 }
