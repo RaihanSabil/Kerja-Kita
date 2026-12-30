@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
-import { Check, ArrowRight, Mail, Lock, User, AlertCircle, KeyRound, X } from 'lucide-react';
+import BrandLogo from '@/components/BrandLogo';
+import { ArrowRight, Mail, Lock, User, AlertCircle, KeyRound, X } from 'lucide-react';
 
 interface AuthModalProps {
   isOpen: boolean;
@@ -106,13 +107,13 @@ export default function AuthModal({
   return (
     <div
       onClick={onClose}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-md transition-opacity"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-md transition-opacity"
       role="dialog"
       aria-modal="true"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-md rounded-3xl border border-slate-200/90 bg-white p-6 shadow-2xl sm:p-8"
+        className="relative w-full max-w-md rounded-3xl border border-white/60 bg-white/95 p-6 shadow-2xl shadow-indigo-950/20 backdrop-blur-xl sm:p-8"
       >
         <button
           type="button"
@@ -124,13 +125,8 @@ export default function AuthModal({
         </button>
 
         <div className="text-center">
-          <div className="inline-flex items-center justify-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
-              <Check className="h-4 w-4 stroke-[2.5]" />
-            </div>
-            <span className="text-xl font-extrabold tracking-tight text-slate-900">
-              Our<span className="text-indigo-600">Kerja</span>
-            </span>
+          <div className="flex justify-center">
+            <BrandLogo size="md" />
           </div>
 
           <h2 className="mt-4 text-xl font-extrabold text-slate-900">
@@ -273,7 +269,7 @@ export default function AuthModal({
             <button
               type="submit"
               disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-50"
+              className="flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-4 py-2.5 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 transition hover:opacity-95 disabled:opacity-50"
             >
               {mode === 'forgot' && <KeyRound className="h-4 w-4" />}
               {loading
