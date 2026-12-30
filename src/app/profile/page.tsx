@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
 import { useEffect, useState } from 'react';
 import AppShell from '@/components/AppShell';
 import { createClient } from '@/lib/supabase/client';
+import { DEMO_USER_PROFILE } from '@/lib/demoData';
 import { Save, Loader2, CheckCircle2, UserCircle } from 'lucide-react';
 
 export default function ProfilePage() {
@@ -29,8 +30,8 @@ export default function ProfilePage() {
     async function loadProfile() {
       const { data: auth } = await supabase.auth.getUser();
       if (!auth.user) {
-        const local = localStorage.getItem('kerjakita_demo_profile');
-        if (local) setForm(JSON.parse(local));
+        localStorage.removeItem('kerjakita_demo_profile');
+        setForm(DEMO_USER_PROFILE);
         setLoading(false);
         return;
       }
@@ -95,124 +96,124 @@ export default function ProfilePage() {
 
   return (
     <AppShell>
-      <div className="max-w-3xl">
-        <div className="mb-6">
-          <h1 className="text-2xl font-extrabold text-slate-900 flex items-center gap-2">
-            <UserCircle className="w-7 h-7 text-brand-600" /> Profil & Master Data Karir
+      <div className="mx-auto max-w-3xl">
+        <div className="mb-6 rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-6 text-white shadow-sm">
+          <h1 className="flex items-center gap-2.5 text-xl font-black tracking-tight sm:text-2xl">
+            <UserCircle className="h-7 w-7" /> Profil & Target Mingguan
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
-            Data ini digunakan otomatis oleh <strong>CV Builder</strong> dan <strong>Asisten AI Cover Letter</strong>.
+          <p className="mt-1 text-xs text-indigo-100">
+            Atur target lamaran mingguan Anda untuk dipantau secara otomatis di Dashboard Ringkasan Karir.
           </p>
         </div>
 
         {savedMsg && (
-          <div className="mb-4 p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" /> {savedMsg}
+          <div className="mb-4 flex items-center gap-2 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-xs font-bold text-emerald-800">
+            <CheckCircle2 className="h-4 w-4 shrink-0" /> {savedMsg}
           </div>
         )}
 
         {errorMsg && (
-          <div className="mb-4 p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-semibold">
+          <div className="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-3.5 text-xs font-bold text-rose-800">
             {errorMsg}
           </div>
         )}
 
         {loading ? (
-          <div className="bg-white p-8 rounded-2xl border border-slate-200 text-sm text-slate-400">
+          <div className="rounded-3xl border border-slate-200 bg-white p-8 text-sm text-slate-400">
             Memuat data profil...
           </div>
         ) : (
-          <form onSubmit={handleSave} className="bg-white p-6 rounded-2xl border border-slate-200/90 space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <form onSubmit={handleSave} className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-6 shadow-2xs">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Nama Lengkap *</label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">Nama Lengkap *</label>
                 <input
                   type="text"
                   required
                   value={form.full_name}
                   onChange={(e) => setForm({ ...form, full_name: e.target.value })}
                   placeholder="Contoh: Raihan Pratama"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Email Profesional *</label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">Email Profesional *</label>
                 <input
                   type="email"
                   required
                   value={form.email}
                   onChange={(e) => setForm({ ...form, email: e.target.value })}
                   placeholder="raihan@email.com"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">No. HP / WhatsApp</label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">No. HP / WhatsApp</label>
                 <input
                   type="text"
                   value={form.phone}
                   onChange={(e) => setForm({ ...form, phone: e.target.value })}
                   placeholder="+62 812-xxxx-xxxx"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Kota Domisili</label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">Kota Domisili</label>
                 <input
                   type="text"
                   value={form.location}
                   onChange={(e) => setForm({ ...form, location: e.target.value })}
                   placeholder="Depok, Jawa Barat"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">URL LinkedIn</label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">URL LinkedIn</label>
                 <input
                   type="text"
                   value={form.linkedin_url}
                   onChange={(e) => setForm({ ...form, linkedin_url: e.target.value })}
                   placeholder="linkedin.com/in/username"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">Target Lamaran per Minggu</label>
+                <label className="mb-1 block text-xs font-bold text-slate-700">Target Lamaran per Minggu</label>
                 <input
                   type="number"
                   min={1}
                   max={100}
                   value={form.weekly_target}
                   onChange={(e) => setForm({ ...form, weekly_target: Number(e.target.value) })}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl"
+                  className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Ringkasan Diri (About Me)</label>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Ringkasan Diri (About Me)</label>
               <textarea
                 rows={3}
                 value={form.summary}
                 onChange={(e) => setForm({ ...form, summary: e.target.value })}
                 placeholder="Ceritakan singkat latar belakang pendidikan, minat karir, dan keunggulan utamamu..."
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Keahlian Utama (Skills)</label>
+              <label className="mb-1 block text-xs font-bold text-slate-700">Keahlian Utama (Skills)</label>
               <textarea
                 rows={2}
                 value={form.skills}
                 onChange={(e) => setForm({ ...form, skills: e.target.value })}
                 placeholder="Python, SQL, Excel, Data Analysis, Communication..."
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl"
+                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
               />
             </div>
 
@@ -220,9 +221,9 @@ export default function ProfilePage() {
               <button
                 type="submit"
                 disabled={saving}
-                className="inline-flex items-center gap-2 bg-brand-600 hover:bg-brand-700 text-white text-sm font-semibold px-5 py-2.5 rounded-xl transition"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-2.5 text-xs font-extrabold text-white shadow-sm transition hover:from-indigo-700 hover:to-violet-700"
               >
-                {saving ? <Loader2 className="w-4 h-4 animate-spin" /> : <Save className="w-4 h-4" />}
+                {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
                 Simpan Profil
               </button>
             </div>

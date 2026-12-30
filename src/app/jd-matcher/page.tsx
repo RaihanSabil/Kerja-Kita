@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
@@ -103,7 +103,6 @@ export default function JDMatcherPage() {
       .join(' ')
       .toLowerCase();
 
-    // Ekstraksi kata kunci penting dari Job Description
     const rawTokens = jobDescription
       .toLowerCase()
       .replace(/[^a-z0-9+#.\s-]/g, ' ')
@@ -159,29 +158,28 @@ export default function JDMatcherPage() {
 
   return (
     <AppShell>
-      <div className="mb-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
+      <div className="mb-5 rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-5 text-white shadow-sm">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold">
           Smart Career Tools
         </span>
-        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">
+        <h1 className="mt-1.5 text-xl font-black tracking-tight sm:text-2xl">
           Job Description Matcher
         </h1>
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-0.5 text-xs text-indigo-100">
           Bandingkan isi CV Anda dengan deskripsi lowongan untuk melihat tingkat kecocokan dan kata kunci yang belum masuk.
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Form Input */}
-        <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-6">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs lg:col-span-6">
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-bold text-slate-700">
               1. Pilih Sumber Data CV
             </label>
             <select
               value={selectedCvId}
               onChange={(e) => setSelectedCvId(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-medium focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-2 text-xs font-semibold focus:border-indigo-500 focus:outline-none"
             >
               <option value="master">Master Career Profile (Data Utama)</option>
               {savedCvs.map((cv) => (
@@ -193,7 +191,7 @@ export default function JDMatcherPage() {
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-bold text-slate-700">
               2. Nama Posisi yang Dilamar
             </label>
             <input
@@ -201,20 +199,20 @@ export default function JDMatcherPage() {
               value={jobTitle}
               onChange={(e) => setJobTitle(e.target.value)}
               placeholder="Contoh: Data Analyst / Software QA Engineer"
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-xs focus:border-indigo-500 focus:outline-none"
             />
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1 block text-xs font-bold text-slate-700">
               3. Tempel Deskripsi Pekerjaan (Job Description)
             </label>
             <textarea
-              rows={9}
+              rows={7}
               value={jobDescription}
               onChange={(e) => setJobDescription(e.target.value)}
-              placeholder="Salin kualifikasi dan tanggung jawab dari portal lowongan (LinkedIn, Glints, Kalibrr, JobStreet) lalu tempel di sini..."
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:border-indigo-500 focus:outline-none"
+              placeholder="Salin kualifikasi dan tanggung jawab dari portal lowongan lalu tempel di sini..."
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 text-xs focus:border-indigo-500 focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -222,19 +220,18 @@ export default function JDMatcherPage() {
             type="button"
             onClick={handleAnalyze}
             disabled={!jobDescription.trim()}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+            className="flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-xs font-extrabold text-white shadow-sm hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50"
           >
             <FileSearch className="h-4 w-4" />
             Analisis Kecocokan CV & JD
           </button>
         </div>
 
-        {/* Hasil Analisis */}
-        <div className="lg:col-span-6">
+        <div className="lg:col-span-6 lg:max-h-[calc(100vh-13rem)] lg:overflow-y-auto lg:pr-1">
           {!result ? (
-            <div className="flex h-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-white p-10 text-center">
+            <div className="flex h-[390px] flex-col items-center justify-center rounded-3xl border border-dashed border-slate-200 bg-white p-10 text-center">
               <FileSearch className="h-10 w-10 text-slate-300" />
-              <p className="mt-3 text-sm font-bold text-slate-700">
+              <p className="mt-3 text-sm font-extrabold text-slate-700">
                 Belum Ada Hasil Analisis
               </p>
               <p className="mt-1 max-w-sm text-xs text-slate-500">
@@ -242,17 +239,16 @@ export default function JDMatcherPage() {
               </p>
             </div>
           ) : (
-            <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              {/* Skor Kecocokan */}
-              <div className="flex items-center justify-between rounded-2xl bg-indigo-50/70 p-5">
+            <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs">
+              <div className="flex items-center justify-between rounded-2xl bg-gradient-to-r from-indigo-50 to-violet-50 p-4">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-indigo-600">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-indigo-600">
                     Tingkat Kecocokan
                   </p>
-                  <p className="mt-1 text-3xl font-extrabold text-slate-900">
+                  <p className="mt-0.5 text-3xl font-black text-slate-900">
                     {result.score}%
                   </p>
-                  <p className="mt-0.5 text-xs text-slate-600">
+                  <p className="mt-0.5 text-[11px] text-slate-600">
                     {result.score >= 70
                       ? 'Sangat relevan! Tinggal poles sedikit kata kunci.'
                       : 'Perlu penyesuaian kata kunci sebelum mengirim lamaran.'}
@@ -260,15 +256,14 @@ export default function JDMatcherPage() {
                 </div>
                 <Link
                   href="/cv-builder"
-                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-semibold text-white hover:bg-indigo-700"
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-indigo-700"
                 >
-                  Sesuaikan di CV Builder <ArrowRight className="h-3.5 w-3.5" />
+                  Edit CV <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
-              {/* Skill / Kata Kunci Cocok */}
               <div>
-                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-700">
+                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-emerald-700">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
                   Kata Kunci Sudah Ada di CV ({result.matchedKeywords.length})
                 </h3>
@@ -279,7 +274,7 @@ export default function JDMatcherPage() {
                     result.matchedKeywords.map((kw) => (
                       <span
                         key={kw}
-                        className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-800"
+                        className="rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-800"
                       >
                         {kw}
                       </span>
@@ -288,9 +283,8 @@ export default function JDMatcherPage() {
                 </div>
               </div>
 
-              {/* Kata Kunci yang Masih Kurang */}
               <div>
-                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-rose-700">
+                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-rose-700">
                   <XCircle className="h-4 w-4 text-rose-600" />
                   Kata Kunci Belum Ditemukan ({result.missingKeywords.length})
                 </h3>
@@ -301,7 +295,7 @@ export default function JDMatcherPage() {
                     result.missingKeywords.map((kw) => (
                       <span
                         key={kw}
-                        className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-medium text-rose-800"
+                        className="rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1 text-xs font-bold text-rose-800"
                       >
                         + {kw}
                       </span>
@@ -310,9 +304,8 @@ export default function JDMatcherPage() {
                 </div>
               </div>
 
-              {/* Rekomendasi Penyesuaian */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-bold text-slate-900">
+              <div className="rounded-2xl border border-slate-200/80 bg-slate-50/70 p-4">
+                <h3 className="mb-2 flex items-center gap-1.5 text-xs font-extrabold text-slate-900">
                   <Sparkles className="h-4 w-4 text-indigo-600" />
                   Rekomendasi Penyesuaian CV
                 </h3>

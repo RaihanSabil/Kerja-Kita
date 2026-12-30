@@ -1,4 +1,8 @@
+"use client";
+
+import { useState } from 'react';
 import Link from 'next/link';
+import AuthModal from '@/components/AuthModal';
 import {
   Check,
   ArrowRight,
@@ -17,6 +21,14 @@ import {
 } from 'lucide-react';
 
 export default function LandingPage() {
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authModalMode, setAuthModalMode] = useState<'login' | 'register'>('login');
+
+  const openAuthModal = (mode: 'login' | 'register') => {
+    setAuthModalMode(mode);
+    setAuthModalOpen(true);
+  };
+
   const pillars = [
     {
       badge: 'Career Studio',
@@ -86,6 +98,12 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900">
+      <AuthModal
+        isOpen={authModalOpen}
+        onClose={() => setAuthModalOpen(false)}
+        initialMode={authModalMode}
+      />
+
       {/* Navbar */}
       <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-white/90 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
@@ -111,12 +129,13 @@ export default function LandingPage() {
           </nav>
 
           <div className="flex items-center gap-3">
-            <Link
-              href="/login"
+            <button
+              type="button"
+              onClick={() => openAuthModal('login')}
               className="rounded-xl px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100"
             >
               Masuk
-            </Link>
+            </button>
             <Link
               href="/dashboard"
               className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700"
@@ -146,12 +165,13 @@ export default function LandingPage() {
             </p>
 
             <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-              <Link
-                href="/login"
+              <button
+                type="button"
+                onClick={() => openAuthModal('register')}
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 sm:w-auto"
               >
                 Mulai Gratis Sekarang <ArrowRight className="h-4 w-4" />
-              </Link>
+              </button>
               <Link
                 href="/dashboard"
                 className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-6 py-3.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 sm:w-auto"
@@ -305,12 +325,13 @@ export default function LandingPage() {
             </div>
 
             <div className="mt-10 text-center">
-              <Link
-                href="/login"
+              <button
+                type="button"
+                onClick={() => openAuthModal('register')}
                 className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500"
               >
                 Buat Akun OurKerja Gratis <ArrowRight className="h-4 w-4" />
-              </Link>
+              </button>
             </div>
           </div>
         </div>

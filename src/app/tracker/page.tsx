@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import AppShell from '@/components/AppShell';
 import { createClient } from '@/lib/supabase/client';
+import { DEMO_APPLICATIONS, DEMO_USER_PROFILE } from '@/lib/demoData';
 import { Application, ApplicationLog, ApplicationStatus, SavedCV, UserProfile } from '@/types/database';
 import { STATUS_CONFIG, STATUS_LIST } from '@/lib/constants';
 import {
@@ -80,12 +81,11 @@ function TrackerContent() {
     const { data: auth } = await supabase.auth.getUser();
 
     if (!auth.user) {
-      const localApps = localStorage.getItem('kerjakita_demo_apps');
-      const localCVs = localStorage.getItem('kerjakita_demo_cvs');
-      const localProf = localStorage.getItem('kerjakita_demo_profile');
-      if (localApps) setApplications(JSON.parse(localApps));
-      if (localCVs) setSavedCVs(JSON.parse(localCVs));
-      if (localProf) setUserProfile(JSON.parse(localProf));
+      localStorage.removeItem('kerjakita_demo_apps');
+      localStorage.removeItem('kerjakita_demo_cvs');
+      localStorage.removeItem('kerjakita_demo_profile');
+      setApplications(DEMO_APPLICATIONS);
+      setUserProfile(DEMO_USER_PROFILE as unknown as UserProfile);
       setLoading(false);
       return;
     }

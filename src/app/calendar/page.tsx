@@ -1,9 +1,10 @@
-'use client';
+"use client";
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import AppShell from '@/components/AppShell';
 import { createClient } from '@/lib/supabase/client';
+import { DEMO_APPLICATIONS } from '@/lib/demoData';
 import { Application } from '@/types/database';
 import { STATUS_CONFIG } from '@/lib/constants';
 import {
@@ -26,8 +27,8 @@ export default function CareerCalendarPage() {
     async function load() {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) {
-        const local = localStorage.getItem('kerjakita_demo_apps');
-        setApplications(local ? JSON.parse(local) : []);
+        localStorage.removeItem('kerjakita_demo_apps');
+        setApplications(DEMO_APPLICATIONS);
         setLoading(false);
         return;
       }
@@ -48,12 +49,10 @@ export default function CareerCalendarPage() {
 
   const scheduledApps = applications.filter((a) => Boolean(a.next_schedule));
 
-  // Reminder H-1 / Mendatang
   const upcomingReminders = scheduledApps
     .filter((a) => new Date(a.next_schedule!) >= new Date(Date.now() - 86400000))
     .sort((a, b) => new Date(a.next_schedule!).getTime() - new Date(b.next_schedule!).getTime());
 
-  // Follow-up reminder (>7 hari tanpa update)
   const sevenDaysAgo = new Date(Date.now() - 7 * 86400000);
   const followUpReminders = applications.filter(
     (a) =>
@@ -78,26 +77,25 @@ export default function CareerCalendarPage() {
     <AppShell>
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-2xl font-extrabold text-slate-900">
+          <h1 className="text-2xl font-black tracking-tight text-slate-900">
             Career Calendar & Reminder
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
             Pantau jadwal psikotes, interview HR/User, dan pengingat follow-up recruiter dalam satu kalender.
           </p>
         </div>
         <Link
           href="/tracker"
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:from-indigo-700 hover:to-violet-700"
         >
           Atur Jadwal di Tracker <ExternalLink className="h-4 w-4" />
         </Link>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Kalender Bulanan */}
-        <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm lg:col-span-8">
+        <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs lg:col-span-8">
           <div className="mb-4 flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-bold capitalize text-slate-900">
+            <h2 className="flex items-center gap-2 text-base font-extrabold capitalize text-slate-900">
               <CalendarDays className="h-5 w-5 text-indigo-600" />
               {monthName}
             </h2>
@@ -105,28 +103,28 @@ export default function CareerCalendarPage() {
               <button
                 type="button"
                 onClick={() => setCurrentDate(new Date(year, month - 1, 1))}
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
               >
                 <ChevronLeft className="h-4 w-4" />
               </button>
               <button
                 type="button"
                 onClick={() => setCurrentDate(new Date())}
-                className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 px-3 py-1 text-xs font-bold text-slate-600 hover:bg-slate-50"
               >
                 Hari Ini
               </button>
               <button
                 type="button"
                 onClick={() => setCurrentDate(new Date(year, month + 1, 1))}
-                className="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
+                className="rounded-xl border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-50"
               >
                 <ChevronRight className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          <div className="grid grid-cols-7 border-b border-slate-100 pb-2 text-center text-xs font-bold text-slate-400">
+          <div className="grid grid-cols-7 border-b border-slate-100 pb-2 text-center text-xs font-extrabold text-slate-400">
             {['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'].map((d) => (
               <div key={d}>{d}</div>
             ))}
@@ -134,7 +132,7 @@ export default function CareerCalendarPage() {
 
           <div className="mt-2 grid grid-cols-7 gap-1.5">
             {Array.from({ length: firstDay }).map((_, idx) => (
-              <div key={`empty-${idx}`} className="h-24 rounded-xl bg-slate-50/40" />
+              <div key={`empty-${idx}`} className="h-24 rounded-2xl bg-slate-50/40" />
             ))}
             {Array.from({ length: daysInMonth }).map((_, idx) => {
               const day = idx + 1;
@@ -147,14 +145,14 @@ export default function CareerCalendarPage() {
               return (
                 <div
                   key={day}
-                  className={`h-24 overflow-y-auto rounded-xl border p-1.5 text-xs ${
+                  className={`h-24 overflow-y-auto rounded-2xl border p-1.5 text-xs ${
                     isToday
                       ? 'border-indigo-400 bg-indigo-50/40'
                       : 'border-slate-100 bg-white'
                   }`}
                 >
                   <span
-                    className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-bold ${
+                    className={`inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-extrabold ${
                       isToday ? 'bg-indigo-600 text-white' : 'text-slate-600'
                     }`}
                   >
@@ -165,7 +163,7 @@ export default function CareerCalendarPage() {
                       <div
                         key={ev.id}
                         title={`${ev.company_name} - ${ev.position}`}
-                        className="truncate rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold text-amber-900"
+                        className="truncate rounded-lg bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-900"
                       >
                         {new Date(ev.next_schedule!).toLocaleTimeString('id-ID', {
                           hour: '2-digit',
@@ -181,17 +179,16 @@ export default function CareerCalendarPage() {
           </div>
         </div>
 
-        {/* Panel Kanan: Agenda & Pengingat Follow-up */}
         <div className="space-y-6 lg:col-span-4">
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+          <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs">
+            <h2 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-slate-900">
               <BellRing className="h-4 w-4 text-amber-500" />
               Agenda Seleksi Mendatang
             </h2>
             {loading ? (
               <p className="text-xs text-slate-400">Memuat jadwal...</p>
             ) : upcomingReminders.length === 0 ? (
-              <p className="rounded-xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
+              <p className="rounded-2xl border border-dashed border-slate-200 p-4 text-center text-xs text-slate-500">
                 Belum ada jadwal tes atau interview yang tercatat.
               </p>
             ) : (
@@ -199,9 +196,9 @@ export default function CareerCalendarPage() {
                 {upcomingReminders.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-amber-200 bg-amber-50/60 p-3"
+                    className="rounded-2xl border border-amber-200 bg-amber-50/60 p-3"
                   >
-                    <div className="flex items-center justify-between text-[11px] font-bold text-amber-800">
+                    <div className="flex items-center justify-between text-[11px] font-extrabold text-amber-800">
                       <span className="flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {new Date(item.next_schedule!).toLocaleDateString('id-ID', {
@@ -212,16 +209,16 @@ export default function CareerCalendarPage() {
                           minute: '2-digit',
                         })}
                       </span>
-                      <span className="rounded bg-white px-2 py-0.5 text-[10px]">
+                      <span className="rounded-lg bg-white px-2 py-0.5 text-[10px]">
                         {STATUS_CONFIG[item.status]?.label || item.status}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs font-bold text-slate-900">
+                    <p className="mt-1.5 text-xs font-extrabold text-slate-900">
                       {item.company_name}
                     </p>
                     <p className="text-[11px] text-slate-600">{item.position}</p>
                     {item.schedule_note && (
-                      <p className="mt-1 text-[11px] font-medium text-amber-900">
+                      <p className="mt-1 text-[11px] font-semibold text-amber-900">
                         Catatan: {item.schedule_note}
                       </p>
                     )}
@@ -231,8 +228,8 @@ export default function CareerCalendarPage() {
             )}
           </div>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h2 className="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900">
+          <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs">
+            <h2 className="mb-3 flex items-center gap-2 text-sm font-extrabold text-slate-900">
               <AlertCircle className="h-4 w-4 text-rose-500" />
               Pengingat Follow-Up Recruiter
             </h2>
@@ -245,13 +242,13 @@ export default function CareerCalendarPage() {
                 {followUpReminders.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs"
+                    className="rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs"
                   >
-                    <p className="font-bold text-slate-900">{item.company_name}</p>
+                    <p className="font-extrabold text-slate-900">{item.company_name}</p>
                     <p className="text-[11px] text-slate-500">{item.position}</p>
                     <Link
                       href="/assistant"
-                      className="mt-2 inline-block text-[11px] font-semibold text-indigo-600 hover:underline"
+                      className="mt-2 inline-block text-[11px] font-bold text-indigo-600 hover:underline"
                     >
                       Buat Pesan Follow-up dengan AI →
                     </Link>

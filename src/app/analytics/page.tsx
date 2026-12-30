@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
 import React, { useEffect, useState } from 'react';
 import AppShell from '@/components/AppShell';
 import { createClient } from '@/lib/supabase/client';
+import { DEMO_APPLICATIONS } from '@/lib/demoData';
 import { Application } from '@/types/database';
 import { STATUS_CONFIG } from '@/lib/constants';
 import {
@@ -24,8 +25,8 @@ export default function FunnelAnalyticsPage() {
     async function load() {
       const { data: userData } = await supabase.auth.getUser();
       if (!userData.user) {
-        const local = localStorage.getItem('kerjakita_demo_apps');
-        setApplications(local ? JSON.parse(local) : []);
+        localStorage.removeItem('kerjakita_demo_apps');
+        setApplications(DEMO_APPLICATIONS);
         setLoading(false);
         return;
       }
@@ -95,13 +96,13 @@ export default function FunnelAnalyticsPage() {
     <AppShell>
       <div className="mb-6 flex flex-col justify-between gap-4 sm:flex-row sm:items-center print:hidden">
         <div>
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-bold text-indigo-600">
             Growth & Intelligence
           </span>
-          <h1 className="mt-2 text-2xl font-extrabold text-slate-900">
+          <h1 className="mt-1.5 text-2xl font-black tracking-tight text-slate-900">
             Funnel Conversion Analytics
           </h1>
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-0.5 text-xs text-slate-500 sm:text-sm">
             Evaluasi efektivitas strategi melamar kerja Anda dari kirim CV hingga offering, serta unduh laporan progres.
           </p>
         </div>
@@ -111,7 +112,7 @@ export default function FunnelAnalyticsPage() {
             type="button"
             onClick={handleExportCSV}
             disabled={applications.length === 0}
-            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50 disabled:opacity-50"
           >
             <Download className="h-4 w-4 text-indigo-600" />
             Unduh CSV / Excel
@@ -119,7 +120,7 @@ export default function FunnelAnalyticsPage() {
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 rounded-xl bg-indigo-600 px-4 py-2.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700"
+            className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-xs font-extrabold text-white shadow-sm hover:from-indigo-700 hover:to-violet-700"
           >
             <Printer className="h-4 w-4" />
             Cetak Laporan PDF
@@ -128,39 +129,47 @@ export default function FunnelAnalyticsPage() {
       </div>
 
       <div className="mb-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Total Lamaran</span>
-            <Briefcase className="h-4 w-4 text-indigo-600" />
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-black text-indigo-600">{total}</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600">
+              <Briefcase className="h-4 w-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">{total}</p>
+          <p className="mt-2 text-xs font-extrabold text-slate-800">Total Lamaran</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Screening → Tes</span>
-            <TrendingUp className="h-4 w-4 text-sky-500" />
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-black text-sky-600">{pct(passedScreening)}%</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-sky-50 text-sky-600">
+              <TrendingUp className="h-4 w-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">{pct(passedScreening)}%</p>
+          <p className="mt-2 text-xs font-extrabold text-slate-800">Screening → Tes</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Rasio Interview</span>
-            <Layers className="h-4 w-4 text-violet-600" />
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-black text-violet-600">{pct(reachedInterview)}%</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-violet-50 text-violet-600">
+              <Layers className="h-4 w-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">{pct(reachedInterview)}%</p>
+          <p className="mt-2 text-xs font-extrabold text-slate-800">Rasio Interview</p>
         </div>
-        <div className="rounded-2xl border border-slate-200 bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-semibold text-slate-500">
-            <span>Offer Conversion</span>
-            <Award className="h-4 w-4 text-emerald-500" />
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs">
+          <div className="flex items-center justify-between">
+            <span className="text-2xl font-black text-emerald-600">{pct(offers)}%</span>
+            <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+              <Award className="h-4 w-4" />
+            </span>
           </div>
-          <p className="mt-2 text-2xl font-extrabold text-slate-900">{pct(offers)}%</p>
+          <p className="mt-2 text-xs font-extrabold text-slate-800">Offer Conversion</p>
         </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
-          <h2 className="mb-4 flex items-center gap-2 text-base font-bold text-slate-900">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xs lg:col-span-7">
+          <h2 className="mb-4 flex items-center gap-2 text-base font-extrabold text-slate-900">
             <BarChart3 className="h-5 w-5 text-indigo-600" />
             Corong Konversi Rekrutmen (Hiring Funnel)
           </h2>
@@ -189,8 +198,8 @@ export default function FunnelAnalyticsPage() {
           )}
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-5">
-          <h2 className="mb-4 text-base font-bold text-slate-900">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-6 shadow-2xs lg:col-span-5">
+          <h2 className="mb-4 text-base font-extrabold text-slate-900">
             Efektivitas Portal Lowongan
           </h2>
           {portalStats.length === 0 ? (
@@ -202,15 +211,15 @@ export default function FunnelAnalyticsPage() {
                 return (
                   <div
                     key={portal}
-                    className="flex items-center justify-between rounded-xl border border-slate-100 bg-slate-50 px-4 py-3 text-xs"
+                    className="flex items-center justify-between rounded-2xl border border-slate-100 bg-slate-50/80 px-4 py-3 text-xs"
                   >
                     <div>
-                      <p className="font-bold text-slate-900">{portal}</p>
+                      <p className="font-extrabold text-slate-900">{portal}</p>
                       <p className="text-[11px] text-slate-500">
                         {stat.total} lamaran dikirim • {stat.interview} lanjut tahap seleksi
                       </p>
                     </div>
-                    <span className="rounded-lg bg-indigo-50 px-2.5 py-1 font-bold text-indigo-600">
+                    <span className="rounded-xl bg-indigo-50 px-2.5 py-1 font-extrabold text-indigo-600">
                       {respRate}% respons
                     </span>
                   </div>

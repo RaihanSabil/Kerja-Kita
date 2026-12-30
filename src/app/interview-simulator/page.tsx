@@ -1,4 +1,4 @@
-'use client';
+"use client";
 
 import React, { useState } from 'react';
 import AppShell from '@/components/AppShell';
@@ -52,7 +52,7 @@ export default function InterviewSimulatorPage() {
         }),
       });
       const data = await res.json();
-      setFeedback(data.reply || 'Evaluasi selesai.');
+      setFeedback(data.reply || data.error || 'Evaluasi selesai.');
     } catch {
       setFeedback('Terjadi kendala saat mengevaluasi jawaban.');
     } finally {
@@ -68,36 +68,37 @@ export default function InterviewSimulatorPage() {
 
   return (
     <AppShell>
-      <div className="mb-6">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-600">
-          Metode STAR (Situation • Task • Action • Result)
-        </span>
-        <h1 className="mt-2 text-2xl font-extrabold text-slate-900">
-          AI Interview Simulator
-        </h1>
-        <p className="mt-1 text-sm text-slate-500">
-          Latih jawaban interview HR maupun User dan dapatkan evaluasi struktur STAR secara instan.
-        </p>
+      <div className="mb-5 flex flex-col justify-between gap-3 rounded-3xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 p-5 text-white shadow-sm sm:flex-row sm:items-center">
+        <div>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-0.5 text-[11px] font-bold">
+            Metode STAR (Situation • Task • Action • Result)
+          </span>
+          <h1 className="mt-1.5 text-xl font-black tracking-tight sm:text-2xl">
+            AI Interview Simulator
+          </h1>
+          <p className="mt-0.5 text-xs text-indigo-100">
+            Latih jawaban interview HR maupun User dan dapatkan evaluasi struktur STAR secara instan.
+          </p>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        {/* Panel Simulasi */}
-        <div className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-7">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-start">
+        <div className="space-y-4 rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs lg:col-span-7">
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">
                 Tahap Simulasi
               </label>
-              <div className="grid grid-cols-2 gap-2 rounded-xl bg-slate-100 p-1">
+              <div className="grid grid-cols-2 gap-1.5 rounded-xl bg-slate-100 p-1">
                 <button
                   type="button"
                   onClick={() => {
                     setStageType('hr');
                     setFeedback(null);
                   }}
-                  className={`rounded-lg py-2 text-xs font-semibold transition ${
+                  className={`rounded-lg py-2 text-xs font-bold transition ${
                     stageType === 'hr'
-                      ? 'bg-white text-indigo-600 shadow-sm'
+                      ? 'bg-white text-indigo-600 shadow-2xs'
                       : 'text-slate-600'
                   }`}
                 >
@@ -109,9 +110,9 @@ export default function InterviewSimulatorPage() {
                     setStageType('user');
                     setFeedback(null);
                   }}
-                  className={`rounded-lg py-2 text-xs font-semibold transition ${
+                  className={`rounded-lg py-2 text-xs font-bold transition ${
                     stageType === 'user'
-                      ? 'bg-white text-indigo-600 shadow-sm'
+                      ? 'bg-white text-indigo-600 shadow-2xs'
                       : 'text-slate-600'
                   }`}
                 >
@@ -121,7 +122,7 @@ export default function InterviewSimulatorPage() {
             </div>
 
             <div>
-              <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+              <label className="mb-1.5 block text-xs font-bold text-slate-700">
                 Posisi yang Dilamar
               </label>
               <input
@@ -129,41 +130,39 @@ export default function InterviewSimulatorPage() {
                 value={position}
                 onChange={(e) => setPosition(e.target.value)}
                 placeholder="Contoh: QA Engineer / Management Trainee"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50/50 px-3.5 py-2 text-xs font-medium focus:border-indigo-500 focus:bg-white focus:outline-none"
               />
             </div>
           </div>
 
-          {/* Kartu Pertanyaan */}
-          <div className="rounded-2xl border border-indigo-200 bg-indigo-50/60 p-5">
+          <div className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/90 to-violet-50/60 p-4">
             <div className="flex items-center justify-between">
-              <span className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-indigo-600">
-                <Mic className="h-4 w-4" /> Pertanyaan Pewawancara
+              <span className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-indigo-700">
+                <Mic className="h-3.5 w-3.5" /> Pertanyaan Pewawancara
               </span>
               <button
                 type="button"
                 onClick={handleNextQuestion}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:underline"
+                className="inline-flex items-center gap-1 rounded-lg bg-white px-2.5 py-1 text-[11px] font-bold text-indigo-700 shadow-2xs hover:bg-indigo-50"
               >
-                <RefreshCw className="h-3.5 w-3.5" /> Ganti Pertanyaan
+                <RefreshCw className="h-3 w-3" /> Ganti Pertanyaan
               </button>
             </div>
-            <p className="mt-2.5 text-base font-bold text-slate-900">
+            <p className="mt-2 text-sm font-extrabold leading-snug text-slate-900">
               &ldquo;{currentQuestion}&rdquo;
             </p>
           </div>
 
-          {/* Input Jawaban */}
           <div>
-            <label className="mb-1.5 block text-xs font-semibold text-slate-700">
+            <label className="mb-1.5 block text-xs font-bold text-slate-700">
               Jawaban Anda (Gunakan alur Situation → Task → Action → Result)
             </label>
             <textarea
-              rows={6}
+              rows={5}
               value={answer}
               onChange={(e) => setAnswer(e.target.value)}
               placeholder="Tuliskan jawaban Anda seolah-olah sedang berbicara langsung dengan pewawancara..."
-              className="w-full rounded-xl border border-slate-200 px-3.5 py-3 text-sm focus:border-indigo-500 focus:outline-none"
+              className="w-full rounded-2xl border border-slate-200 bg-slate-50/40 px-3.5 py-2.5 text-xs leading-relaxed focus:border-indigo-500 focus:bg-white focus:outline-none"
             />
           </div>
 
@@ -171,50 +170,54 @@ export default function InterviewSimulatorPage() {
             type="button"
             onClick={handleEvaluate}
             disabled={loading || !answer.trim()}
-            className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-3 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-50"
+            className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 py-3 text-xs font-extrabold text-white shadow-sm hover:from-indigo-700 hover:to-violet-700 disabled:opacity-50"
           >
-            <Send className="h-4 w-4" />
+            <Send className="h-3.5 w-3.5" />
             {loading ? 'Mengevaluasi Jawaban...' : 'Evaluasi Jawaban dengan Kerangka STAR'}
           </button>
         </div>
 
-        {/* Panel Umpan Balik */}
         <div className="lg:col-span-5">
           {!feedback ? (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <h2 className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <div className="rounded-3xl border border-slate-200/90 bg-white p-5 shadow-2xs">
+              <h2 className="flex items-center gap-2 text-sm font-extrabold text-slate-900">
                 <CheckCircle2 className="h-4 w-4 text-indigo-600" />
                 Panduan Kerangka STAR
               </h2>
-              <div className="mt-4 space-y-3 text-xs text-slate-600">
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="font-bold text-slate-900">S — Situation (Situasi)</p>
-                  <p className="mt-0.5">Jelaskan konteks proyek, tim, atau tantangan yang sedang terjadi.</p>
+              <div className="mt-3.5 space-y-2.5 text-xs text-slate-600">
+                <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
+                  <p className="font-extrabold text-indigo-700">S — Situation (Situasi)</p>
+                  <p className="mt-0.5 text-[11px]">Jelaskan konteks proyek, tim, atau tantangan yang sedang terjadi.</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="font-bold text-slate-900">T — Task (Tugas)</p>
-                  <p className="mt-0.5">Sebutkan tanggung jawab atau target spesifik Anda dalam situasi tersebut.</p>
+                <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
+                  <p className="font-extrabold text-violet-700">T — Task (Tugas)</p>
+                  <p className="mt-0.5 text-[11px]">Sebutkan tanggung jawab atau target spesifik Anda dalam situasi tersebut.</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="font-bold text-slate-900">A — Action (Tindakan)</p>
-                  <p className="mt-0.5">Uraikan langkah nyata yang Anda lakukan secara pribadi (gunakan kata &quot;Saya&quot;).</p>
+                <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
+                  <p className="font-extrabold text-sky-700">A — Action (Tindakan)</p>
+                  <p className="mt-0.5 text-[11px]">Uraikan langkah nyata yang Anda lakukan secara pribadi (gunakan kata &quot;Saya&quot;).</p>
                 </div>
-                <div className="rounded-xl bg-slate-50 p-3">
-                  <p className="font-bold text-slate-900">R — Result (Hasil)</p>
-                  <p className="mt-0.5">Tutup dengan dampak terukur (angka, persentase, atau pembelajaran nyata).</p>
+                <div className="rounded-2xl border border-slate-100 bg-slate-50/80 p-3">
+                  <p className="font-extrabold text-emerald-700">R — Result (Hasil)</p>
+                  <p className="mt-0.5 text-[11px]">Tutup dengan dampak terukur (angka, persentase, atau pembelajaran nyata).</p>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-              <div className="mb-3 flex items-center gap-2 text-sm font-bold text-indigo-600">
-                <Sparkles className="h-4 w-4" />
-                Hasil Evaluasi & Saran Perbaikan
+            <div className="flex max-h-[calc(100vh-13rem)] flex-col rounded-3xl border border-indigo-200 bg-white p-5 shadow-xs">
+              <div className="mb-3 flex shrink-0 items-center justify-between border-b border-slate-100 pb-2.5">
+                <span className="flex items-center gap-2 text-sm font-extrabold text-indigo-600">
+                  <Sparkles className="h-4 w-4" />
+                  Hasil Evaluasi & Saran Perbaikan
+                </span>
+                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[10px] font-bold text-indigo-700">
+                  STAR Audit
+                </span>
               </div>
-              <div className="whitespace-pre-line text-xs leading-relaxed text-slate-700">
+              <div className="flex-1 overflow-y-auto pr-1.5 whitespace-pre-line text-xs leading-relaxed text-slate-700">
                 {feedback}
               </div>
-              <p className="mt-4 border-t border-slate-100 pt-3 text-[11px] text-slate-400">
+              <p className="mt-3 shrink-0 border-t border-slate-100 pt-2.5 text-[10px] text-slate-400">
                 Catatan: Hasil evaluasi AI bersifat saran latihan dan tidak mengarang pengalaman di luar data Anda.
               </p>
             </div>
